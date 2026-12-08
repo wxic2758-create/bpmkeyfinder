@@ -1,0 +1,4 @@
+import type {PageContent,PageSection} from '../../lib/content';
+export function Header({c}:{c:PageContent}){return <header><h1>{c.h1}</h1><p>{c.heroText}</p></header>}
+export function Section({s}:{s:PageSection}){return <section id={s.id}><h2>{s.title}</h2>{s.body&&<p>{s.body}</p>}{s.items?.map(x=><article key={x.body}><h3>{x.title}</h3><p>{x.body}</p></article>)}{s.steps&&<ol>{s.steps.map(x=><li key={x.title}><strong>{x.title}</strong><p>{x.body}</p></li>)}</ol>}{s.table&&<table><caption>{s.table.caption}</caption><thead><tr>{s.table.columns.map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{s.table.rows.map((r,i)=><tr key={i}>{r.cells.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table>}</section>}
+export function FAQ({c}:{c:PageContent}){return <>{c.faq?.map(x=><details key={x.question}><summary>{x.question}</summary><p>{x.answer}</p></details>)}</>}

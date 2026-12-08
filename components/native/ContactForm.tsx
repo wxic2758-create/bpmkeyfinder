@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export default function ContactForm(){const [status,set]=useState('');return <form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;set('Sending…');try{const r=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!r.ok)throw Error();form.reset();set('Message received.')}catch{set('Not sent. Please try again later.')}}}><label>Reply email<input required type="email" maxLength={254} name="email"/></label><label>Message<textarea required maxLength={4000} name="message"/></label><button disabled={status==='Sending…'}>Send message</button><p role="status">{status}</p></form>}

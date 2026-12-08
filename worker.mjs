@@ -114,6 +114,27 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/api/')) {
+      const json = (body, status=200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
+      if (path === '/api/_site/contact') {
+        if (request.method !== 'POST') return json({error:'method_not_allowed'},405);
+        let data; try {data = await request.json()} catch {return json({error:'invalid_request'},400)}
+        const email = typeof data?.email === 'string' ? data.email.trim() : '', message = typeof data?.message === 'string' ? data.message.trim() : '';
+        if (!/^\S+@\S+\.\S+$/.test(email) || email.length>254 || !message || message.length>4000 || Object.keys(data).some(k=>k!=='message'&&k!=='email')) return json({error:'invalid_request'},400);
+        try {await env.DB.prepare('INSERT INTO shipsite_contact_messages(email,message) VALUES(?,?)').bind(email,message).run()} catch {return json({error:'contact_unavailable'},503)}
+        return json({ok:true});
+      }
+      if(path === '/api/auth/config') return json({sign_in_ready:false});
+      if(path === '/api/auth/me') return json({user:null});
+      if(path === '/api/auth/logout' && request.method==='POST') return json({ok:true});
+      if(path.startsWith('/api/auth/google/')) return json({error:'google_auth_not_configured'},503);
+      if(path === '/api/pay/status') return json({keysBound:false,publicSalesAllowed:false,products:[]});
+      if(path.startsWith('/api/pay/')) return json({error:'payments_not_connected'},503);
+      if(path === '/api/pro/usage') return json({plan:'free',batch_tracks_remaining:0,exports_remaining:0,resets_at:null});
+      if(path === '/api/pro/batch' || path === '/api/pro/export') return json({error:'authentication_required'},401);
+      return json({error:'not_found'},404);
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

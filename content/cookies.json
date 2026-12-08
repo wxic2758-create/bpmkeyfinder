@@ -1,19 +1,25 @@
 {
-  "title": "Cookies and Browser Storage | Bpmkeyfinder",
-  "description": "See how Bpmkeyfinder uses browser storage for sign-in and saved work, without advertising or analytics cookies.",
-  "h1": "Cookies and Browser Storage",
-  "heroText": "Bpmkeyfinder uses no advertising or analytics cookies.",
+  "title": "Cookie Policy — Bpmkeyfinder",
+  "description": "Cookie Policy for Bpmkeyfinder: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Bpmkeyfinder. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "session",
-      "title": "Sign-in storage",
-      "body": "Signing in to Pro uses essential session storage to keep your account accessible. The free analyzer does not require sign-in."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "local",
-      "title": "Saved work",
-      "body": "Worksets you choose to save on this device can be removed in the tool. For details about information used for billing and exports, see [Privacy and Data Use](/privacy/)."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-08"
+  }
 }

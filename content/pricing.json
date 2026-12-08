@@ -8,20 +8,6 @@
       "label": "Check a track free",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Subscribe monthly",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro"
-    },
-    {
-      "label": "Subscribe yearly",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro-annual"
     }
   ],
   "sections": [
@@ -35,11 +21,11 @@
           "body": "$0. Check BPM and key on your device and listen to the original audio. No account required."
         },
         {
-          "title": "Pro",
+          "title": "Pro · Coming soon",
           "body": "$7.99 a month. Pick up where you left off instead of starting your library sort again."
         },
         {
-          "title": "Pro",
+          "title": "Pro · Coming soon",
           "body": "$6.66/month equivalent. Save about 17%; billed $79.90 yearly. For regular library work."
         }
       ]
