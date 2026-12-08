@@ -1,0 +1,72 @@
+{
+  "title": "Privacy and Data Use | Bpmkeyfinder",
+  "description": "See what stays on your device and what Bpmkeyfinder uses for site counts, subscriptions and exports.",
+  "h1": "Privacy and Data Use",
+  "heroText": "This policy explains what Bpmkeyfinder handles when you analyze a file, subscribe or get in touch.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "audio",
+      "title": "Files and worksets",
+      "body": "Source audio, file names, fingerprints and listening previews stay on your device. Temporary audio is released when you cancel, remove the file or leave the page.",
+      "items": [
+        {
+          "title": "Worksets",
+          "body": "Saved worksets stay on your device by default and can be deleted in the tool."
+        },
+        {
+          "title": "CSV export",
+          "body": "When you confirm an export, we send the selected tempo and key estimates and the row order. The server checks your subscription and discards those fields after generating your private download."
+        }
+      ]
+    },
+    {
+      "id": "counts",
+      "title": "Counts and storage",
+      "body": "We count page visits and actions in aggregate without visitor or session identifiers. We don't use analytics or advertising storage.",
+      "items": [
+        {
+          "title": "Sign-in",
+          "body": "Necessary session storage supports paid sign-in and checkout. Signing out ends your session."
+        },
+        {
+          "title": "Service logs",
+          "body": "Operational logs help diagnose errors and protect the service. We don't link them to usage counts."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "title": "Accounts and payments",
+      "body": "We use your account email for sign-in, plan access and necessary account messages. The hosted payment provider handles card details; we keep payment references and subscription or refund status.",
+      "items": [
+        {
+          "title": "Account closure",
+          "body": "We clear account data and sessions after closure and keep required billing records separately for as long as the law requires."
+        },
+        {
+          "title": "Support and data requests",
+          "body": "Use the [contact form](/contact/) to ask for access, correction or deletion. We use the details you send to respond. See [plan and renewal terms](/pricing/) for billing questions."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Bpmkeyfinder",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Privacy",
+        "item": "https://site.example/privacy/"
+      }
+    ]
+  }
+}

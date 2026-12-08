@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08T07:33:34.632Z",
+  "assets": {
+    "/images/cue-wheel.jpg": {
+      "path": "/images/cue-wheel.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A hand adjusts a knob on a DJ mixer with jog wheels and controls.",
+      "subjectTags": [
+        "dj",
+        "mixer",
+        "hand",
+        "music",
+        "equipment"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T07:33:34.632Z",
+      "sourceEtag": "1cdb951ba6e1aa4d6a2583e8f9c619ca"
+    },
+    "/images/home-hero.png": {
+      "path": "/images/home-hero.png",
+      "width": 1880,
+      "height": 1058,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A stylized green 3D figure made from geometric shapes stands on a pedestal in an abstract room.",
+      "subjectTags": [
+        "3d",
+        "figure",
+        "geometric",
+        "green",
+        "abstract",
+        "pedestal"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 94,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T07:33:34.632Z",
+      "sourceEtag": "2130988b70c239dff98b19c55abbc9f7"
+    },
+    "/images/listen.jpg": {
+      "path": "/images/listen.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A pair of black over-ear headphones hangs on a perforated stand.",
+      "subjectTags": [
+        "headphones",
+        "audio",
+        "music",
+        "equipment",
+        "black"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 87,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T07:33:34.632Z",
+      "sourceEtag": "1028cacbf461676d79fe7cc4976bc8cb"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-08T07:33:34.632Z"
+  }
+}

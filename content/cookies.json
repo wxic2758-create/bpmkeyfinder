@@ -1,0 +1,19 @@
+{
+  "title": "Cookies and Browser Storage | Bpmkeyfinder",
+  "description": "See how Bpmkeyfinder uses browser storage for sign-in and saved work, without advertising or analytics cookies.",
+  "h1": "Cookies and Browser Storage",
+  "heroText": "Bpmkeyfinder uses no advertising or analytics cookies.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "session",
+      "title": "Sign-in storage",
+      "body": "Signing in to Pro uses essential session storage to keep your account accessible. The free analyzer does not require sign-in."
+    },
+    {
+      "id": "local",
+      "title": "Saved work",
+      "body": "Worksets you choose to save on this device can be removed in the tool. For details about information used for billing and exports, see [Privacy and Data Use](/privacy/)."
+    }
+  ]
+}

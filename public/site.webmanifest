@@ -1,0 +1,16 @@
+{
+  "name": "Bpmkeyfinder",
+  "short_name": "Bpmkeyfinder",
+  "description": "Estimate BPM and musical key from your audio file on your device, then listen back to check the result.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#53cba7",
+  "theme_color": "#53cba7",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

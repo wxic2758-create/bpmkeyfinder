@@ -1,0 +1,750 @@
+{
+  "title": "Audio BPM and Key Finder | Bpmkeyfinder",
+  "description": "Estimate BPM and musical key from your audio file on your device, then listen back to check the result.",
+  "brandName": "Bpmkeyfinder",
+  "domain": "bpmkeyfinder.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Bpmkeyfinder: Free BPM & Key Finder",
+    "description": "Use Bpmkeyfinder to estimate BPM and musical key for free from your audio file. Compare beat clicks over the same passage before mixing.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "BPM & Key Finder",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "5fe24734ed71a2a77395206a0ddf03b2683d583cd06025f9df93e379e6ac925a",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:d33aba3b7c379e6c4f9d95be9366e6fba79e09a84ce6784e31dd3d4f6b6c2033",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Bpmkeyfinder Pricing: Free and Pro",
+    "description": "Compare Bpmkeyfinder pricing for individual tracks and recurring library work. See Pro billing, limits, cancellation and refunds.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "5fe24734ed71a2a77395206a0ddf03b2683d583cd06025f9df93e379e6ac925a",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:2745d77441c02acf8cb4dc5dc93c840a12acc4a8023e22ebbbb7672b16ba264f",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/about/",
+    "contentKey": "about",
+    "title": "About Bpmkeyfinder",
+    "description": "How Bpmkeyfinder estimates tempo and key, where the method can be uncertain, and who runs the site.",
+    "index": false,
+    "canonical": "/about/",
+    "navLabel": "About",
+    "role": "about",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:711daf22754839cca8e4c92a6b7106ba47cabea543c031af2b73eb1afcfc58fa",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy and Data Use | Bpmkeyfinder",
+    "description": "See what stays on your device and what Bpmkeyfinder uses for site counts, subscriptions and exports.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:28eb9b44a4bf20efbb0e1990f0b20637c7ef4bb33fc41787e68223d3eda6d569",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Bpmkeyfinder",
+    "description": "Write to Bpmkeyfinder about an audio estimate, billing or a privacy request.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "Contact Bpmkeyfinder",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:707ad4a56c705f15cfe09ecce4403e409a71565dcf967fa4a51332ecbc492a1c",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Use | Bpmkeyfinder",
+    "description": "Terms for using the analyzer and subscribing to Bpmkeyfinder Pro.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms of Use | Bpmkeyfinder",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:b4c5a83272d462b4c0bcffbc64e1dcd392b489eab75d850a107eaaa6c08ef41b",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Cookies and Browser Storage | Bpmkeyfinder",
+    "description": "See how Bpmkeyfinder uses browser storage for sign-in and saved work, without advertising or analytics cookies.",
+    "index": false,
+    "canonical": "/cookies/",
+    "navLabel": "Cookies and Browser Storage | Bpmkeyfinder",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:43e475ef9eddb7b275be1c3089d5043fa3c432bed09f04b9baf04f31a8c35f91",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Refund Policy | Bpmkeyfinder",
+    "description": "Find out how to request a refund for Bpmkeyfinder Pro and what happens when you stop renewal.",
+    "index": false,
+    "canonical": "/refund/",
+    "navLabel": "Refund Policy | Bpmkeyfinder",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:632f4db84aaa49c205771982bf4262a78fe894463f7f6e4ad687192900381199",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-08"
+  }
+],
+  "nav": [
+  {
+    "label": "Analyzer",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#53cba7",
+  "surface": "#fafffc",
+  "text": "#082e29",
+  "accent": "#064d40",
+  "font": "system-ui, sans-serif"
+},
+  "visual": {
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "responsive",
+  "motionMotifs": [],
+  "typeScale": 1.4,
+  "headingWeight": 700,
+  "headingCase": "none",
+  "contentMeasure": 80,
+  "maxWidth": 1184,
+  "colors": {
+    "background": "#53cba7",
+    "surface": "#fafffc",
+    "text": "#082e29",
+    "accent": "#064d40",
+    "secondary": "#ccede2",
+    "gradient": {
+      "angle": 195,
+      "from": "#4abc9b",
+      "to": "#3ca588"
+    },
+    "font": "'Public Sans', sans-serif",
+    "headingFont": "'Space Grotesk', sans-serif"
+  },
+  "variantDefaults": {},
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 0.85,
+      "group": 1,
+      "section": 1.2
+    },
+    "textureOpacity": 0
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Which beat fits your track?",
+    "lede": "Choose a recording to estimate its BPM and key, then compare beat clicks over the same passage."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "hero"
+      },
+      {
+        "type": "tool",
+        "variant": "保持原音区间，两种拍距共用一个起点",
+        "capability": "check-track"
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "steps",
+            "source": "check-estimates"
+          },
+          {
+            "type": "media",
+            "source": "check-estimates"
+          }
+        ]
+      },
+      {
+        "type": "cards",
+        "source": "formats-and-limits"
+      },
+      {
+        "type": "prose",
+        "source": "next-steps"
+      },
+      {
+        "type": "faq"
+      },
+      {
+        "type": "actions",
+        "source": "return-to-tool"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "variant": "保持原音区间，两种拍距共用一个起点",
+          "capability": "check-track"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "steps",
+              "source": "check-estimates"
+            },
+            {
+              "type": "media",
+              "source": "check-estimates"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "source": "formats-and-limits"
+        },
+        {
+          "type": "prose",
+          "source": "next-steps"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "return-to-tool"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "variant": "保持原音区间，两种拍距共用一个起点",
+          "capability": "check-track"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "steps",
+              "source": "check-estimates"
+            },
+            {
+              "type": "media",
+              "source": "check-estimates"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "source": "formats-and-limits"
+        },
+        {
+          "type": "prose",
+          "source": "next-steps"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "return-to-tool"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "check-track",
+    "title": "Check BPM and key",
+    "jtbd": "Estimate BPM and musical key (note and major or minor) from a local MP3 or PCM WAV file and replay the same original-audio segment with the primary or alternate beat clicks for comparison.",
+    "inputs": [
+      {
+        "id": "track",
+        "kind": "file",
+        "label": "Choose audio file",
+        "required": true,
+        "typical": {
+          "kind": "song",
+          "profile": "A complete 3–4 minute song, MP3 or PCM WAV, approximately 4–45 MB."
+        }
+      }
+    ],
+    "output": {
+      "label": "BPM and key",
+      "description": "Display measured BPM and note plus mode, segment bounds, primary and alternate clicks; switch candidates without changing the source interval. Estimate from onset autocorrelation and chroma profiles i"
+    },
+    "acceptance": [
+      {
+        "id": "same-passage",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "120 BPM"
+          },
+          {
+            "kind": "contains",
+            "value": "C major"
+          }
+        ],
+        "actions": [
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "success",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "click",
+            "target": "Play"
+          },
+          {
+            "do": "expect-audio"
+          },
+          {
+            "do": "click",
+            "target": "Alternate clicks"
+          },
+          {
+            "do": "assert-attr",
+            "target": "[data-clicks=alternate]",
+            "attr": "aria-pressed",
+            "equals": "true"
+          },
+          {
+            "do": "expect-audio"
+          },
+          {
+            "do": "click",
+            "target": "Pause"
+          }
+        ],
+        "files": {
+          "track": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Source audio and names never leave the device. Release buffers on cancel, replace and exit."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Estimate BPM and musical key (note and major or minor) from a local MP3 or PCM WAV file and replay the same original-audio segment with the primary or alternate beat clicks for comparison."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","payment_platform"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "12327bdff52a051c521b6407505fb718642be2eff08c1bd128b8aca44040090d",
+  "assetPlan": [
+  {
+    "path": "/images/cue-wheel.jpg",
+    "subject": "",
+    "purpose": "",
+    "alt": "Hands at a DJ mixer",
+    "source": "https://images.pexels.com/photos/18987068/pexels-photo-18987068.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/close-up-of-person-hand-playing-on-dj-mixer-18987068/",
+    "license": "pexels-license",
+    "attribution": "David Payne via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "check-estimates",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": ""
+  },
+  {
+    "path": "/images/listen.jpg",
+    "subject": "",
+    "purpose": "",
+    "alt": "Listening through headphones",
+    "source": "https://images.pexels.com/photos/5650531/pexels-photo-5650531.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/close-up-of-headphones-hanging-on-a-metal-wall-5650531/",
+    "license": "pexels-license",
+    "attribution": "cottonbro studio via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/about/",
+    "sectionId": "method",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": ""
+  },
+  {
+    "path": "/images/home-hero.png",
+    "subject": "hero figure depicting the product's core outcome",
+    "purpose": "",
+    "alt": "illustration of the product's core outcome",
+    "source": "https://images.pexels.com/photos/20209013/pexels-photo-20209013.png?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/photo-of-a-sculpture-20209013/",
+    "license": "pexels-license",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "hero-subject",
+    "route": "/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/files-per-batch.svg",
+    "subject": "Files per batch",
+    "purpose": "",
+    "alt": "Files per batch",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Files per batch",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/batch-tracks-per-billing-month.svg",
+    "subject": "Batch tracks per billing month",
+    "purpose": "",
+    "alt": "Batch tracks per billing month",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Batch tracks per billing month",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/saved-worksets.svg",
+    "subject": "Saved worksets",
+    "purpose": "",
+    "alt": "Saved worksets",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Saved worksets",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/rows-per-workset.svg",
+    "subject": "Rows per workset",
+    "purpose": "",
+    "alt": "Rows per workset",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Rows per workset",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/csv-exports-of-bpm-and-key-per-billing-month.svg",
+    "subject": "CSV exports of BPM and key per billing month",
+    "purpose": "",
+    "alt": "CSV exports of BPM and key per billing month",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "CSV exports of BPM and key per billing month",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#53CBA7;--surface:#FAFFFC;--text:#082E29;--accent:#064D40;--secondary:#CCEDE2;--section:64px}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:18px/1.55 'Public Sans',sans-serif}h1,h2,h3{font-family:'Space Grotesk',sans-serif;text-wrap:balance;line-height:1.04}p,li{text-wrap:pretty;max-width:80ch}button{font:inherit;border-radius:8px;min-height:48px;padding:8px 24px;cursor:pointer}button.primary{background:var(--accent);color:white;border:0}button.primary:hover{background:#083B32}button.primary:active{background:#02251E}button:disabled,[aria-disabled=true]{background:#B7CEC5;color:#42534C}:focus-visible{outline:3px solid var(--text);outline-offset:4px}a{color:inherit}table{font-variant-numeric:tabular-nums} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "check-track"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"],
+  "ogImage": "/images/home-hero.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Analyzer",
+    "links": [
+      {
+        "label": "BPM & Key Finder",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "Site",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Policies",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refund/"
+      }
+    ]
+  }
+],
+  "footerNote": "An independent site run by its owner."
+}

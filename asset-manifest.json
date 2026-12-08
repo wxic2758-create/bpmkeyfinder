@@ -1,0 +1,14 @@
+{
+  "available": [
+    "/images/cue-wheel.jpg",
+    "/images/home-hero.png",
+    "/images/listen.jpg",
+    "/images/vision-manifest.json",
+    "/images/entities/files-per-batch.svg",
+    "/images/entities/batch-tracks-per-billing-month.svg",
+    "/images/entities/saved-worksets.svg",
+    "/images/entities/rows-per-workset.svg",
+    "/images/entities/csv-exports-of-bpm-and-key-per-billing-month.svg"
+  ],
+  "missing": []
+}

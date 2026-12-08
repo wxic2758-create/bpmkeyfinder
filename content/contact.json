@@ -1,0 +1,33 @@
+{
+  "title": "Contact Bpmkeyfinder",
+  "description": "Write to Bpmkeyfinder about an audio estimate, billing or a privacy request.",
+  "h1": "Contact Bpmkeyfinder",
+  "heroText": "Write to the owner using the form on this page. Don't attach audio or include card details or passwords.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "message-details",
+      "title": "What to include",
+      "body": "",
+      "items": [
+        {
+          "title": "An estimate looks wrong",
+          "body": "Include the file format, browser, returned BPM or key, and what you expected to hear."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Describe the step you can't complete and what you need to take away from it."
+        },
+        {
+          "title": "Billing or privacy",
+          "body": "For billing, include the receipt reference. For a data request, say what you want to access, correct or delete."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "What we can help with",
+      "body": "We can look into how the analyzer handled a file. We cannot identify an unknown recording or clear it for release."
+    }
+  ]
+}

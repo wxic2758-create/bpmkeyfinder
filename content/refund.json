@@ -1,0 +1,19 @@
+{
+  "title": "Refund Policy | Bpmkeyfinder",
+  "description": "Find out how to request a refund for Bpmkeyfinder Pro and what happens when you stop renewal.",
+  "h1": "Refund Policy",
+  "heroText": "If we can't deliver what you purchased, we'll refund it. Your legal rights still apply.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "request",
+      "title": "Request a refund",
+      "body": "Use the [billing support form](/contact/) and include the purchase date, account email and reason for the request. Do not send payment card details."
+    },
+    {
+      "id": "renewal",
+      "title": "Stop future charges",
+      "body": "Cancel in billing settings before renewal. Cancelling does not itself refund the current period, and you keep access through the end of the period you paid for."
+    }
+  ]
+}

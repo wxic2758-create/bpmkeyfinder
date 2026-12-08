@@ -1,0 +1,139 @@
+{
+  "title": "Bpmkeyfinder: Free BPM & Key Finder",
+  "description": "Use Bpmkeyfinder to estimate BPM and musical key for free from your audio file. Compare beat clicks over the same passage before mixing.",
+  "h1": "Bpmkeyfinder: Free BPM & Key Finder",
+  "heroText": "Bpmkeyfinder estimates tempo in beats per minute (BPM) and musical key in your browser, one audio file at a time. Hear which beat fits before you set up a mix. No account needed.",
+  "ctas": [
+    {
+      "label": "Check BPM and key",
+      "href": "/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "check-estimates",
+      "title": "Hear which beat fits",
+      "body": "Compare the primary and alternate clicks over the same passage of original audio. A number can look plausible even when the clicks drift away from the beat you would count.",
+      "steps": [
+        {
+          "title": "Follow a steady pattern",
+          "body": "Listen across several bars rather than judging the first click. A kick or bass pattern can give you a reference when the percussion is busy."
+        },
+        {
+          "title": "Count the pulse you mix to",
+          "body": "If 70 BPM feels like half time and 140 BPM like double time, both can describe the same recording. Use the count that gives you practical spacing on your beat grid."
+        },
+        {
+          "title": "Try the two tracks together",
+          "body": "A key estimate gives a note and a major or minor key. For harmonic mixing, listen where both tracks have pitched parts. A matching label won't tell you whether their melodies clash."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-limits",
+      "title": "Choose a readable file",
+      "body": "Use a complete MP3 or PCM WAV from your device. As the [browser audio documentation](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) explains, decoding requires the complete file, not a fragment.",
+      "items": [
+        {
+          "title": "If the file won’t open",
+          "body": "Check that the download finished and plays on your device. Renaming a file to end in .wav does not convert the audio inside it."
+        },
+        {
+          "title": "If the device runs out of memory",
+          "body": "Try closing other tabs or making a shorter copy of the part you want to mix. You can cancel while the tool shows its current stage."
+        },
+        {
+          "title": "If the track changes key",
+          "body": "Treat a whole-track label as a starting point. A weak pulse or a change from a major key to a minor key can make the estimate less clear without making the file unreadable."
+        }
+      ]
+    },
+    {
+      "id": "next-steps",
+      "title": "Before your next session",
+      "body": "See [how the estimates are made](/about/), [what stays on your device](/privacy/), or [plans for organizing batches](/pricing/)."
+    },
+    {
+      "id": "return-to-tool",
+      "title": "Check your track",
+      "body": "[Check BPM and key](#tool)"
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does it mean if two tracks have close BPMs?",
+      "answer": "Their beats start out at similar speeds, but they can still drift. For example, tracks at 120 and 121 BPM fall one beat apart after a minute if neither is adjusted."
+    },
+    {
+      "question": "Is A minor the same key as C major?",
+      "answer": "No. They share the same set of notes, but each has a different home note. Listen to where the melody or bass seems to settle when the two labels are hard to distinguish."
+    },
+    {
+      "question": "Does one BPM describe a live recording?",
+      "answer": "Not always. A drummer may push the chorus or slow down into a break. Use the estimate as a starting speed, then check the passage where you plan to bring in the next track."
+    },
+    {
+      "question": "Will speeding up a track change its key?",
+      "answer": "It can. Playing a recording faster without pitch correction raises its pitch. If you want to keep the original key, check whether your mixing software preserves pitch when changing tempo."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Bpmkeyfinder",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Bpmkeyfinder"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does it mean if two tracks have close BPMs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Their beats start out at similar speeds, but they can still drift. For example, tracks at 120 and 121 BPM fall one beat apart after a minute if neither is adjusted."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is A minor the same key as C major?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. They share the same set of notes, but each has a different home note. Listen to where the melody or bass seems to settle when the two labels are hard to distinguish."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does one BPM describe a live recording?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not always. A drummer may push the chorus or slow down into a break. Use the estimate as a starting speed, then check the passage where you plan to bring in the next track."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will speeding up a track change its key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It can. Playing a recording faster without pitch correction raises its pitch. If you want to keep the original key, check whether your mixing software preserves pitch when changing tempo."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

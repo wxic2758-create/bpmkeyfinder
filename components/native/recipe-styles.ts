@@ -1,0 +1,6 @@
+// The site's own visual recipe, written by the design stage and owned by the
+// site's engineer from then on. PageRenderer links it in every page's <head>;
+// the platform ships no stylesheet of its own, so the site's look is this
+// recipe and the styles its engineer writes. Rules that fetch, execute or
+// cover the page are not allowed in it.
+export const recipeStyles: string = ":root{--background:#53CBA7;--surface:#FAFFFC;--text:#082E29;--accent:#064D40;--secondary:#CCEDE2;--section:64px}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:18px/1.55 'Public Sans',sans-serif}h1,h2,h3{font-family:'Space Grotesk',sans-serif;text-wrap:balance;line-height:1.04}p,li{text-wrap:pretty;max-width:80ch}button{font:inherit;border-radius:8px;min-height:48px;padding:8px 24px;cursor:pointer}button.primary{background:var(--accent);color:white;border:0}button.primary:hover{background:#083B32}button.primary:active{background:#02251E}button:disabled,[aria-disabled=true]{background:#B7CEC5;color:#42534C}:focus-visible{outline:3px solid var(--text);outline-offset:4px}a{color:inherit}table{font-variant-numeric:tabular-nums} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}";

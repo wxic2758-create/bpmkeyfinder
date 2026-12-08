@@ -1,0 +1,42 @@
+{
+  "title": "About Bpmkeyfinder",
+  "description": "How Bpmkeyfinder estimates tempo and key, where the method can be uncertain, and who runs the site.",
+  "h1": "About Bpmkeyfinder",
+  "heroText": "Bpmkeyfinder is for people sorting unlabelled tracks and samples before a mix.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "How estimates are made",
+      "body": "The browser reads your recording on your device. Tempo comes from recurring changes in the sound; the key estimate comes from comparing the pitches heard across the file with major and minor patterns."
+    },
+    {
+      "id": "scope",
+      "title": "Where the tool stops",
+      "body": "It does not look up a recording by title or edit the track for you. You decide what to mix after [checking your audio](/)."
+    },
+    {
+      "id": "owner",
+      "title": "Who runs this site",
+      "body": "Bpmkeyfinder is an independent site run by its owner. See the [privacy policy](/privacy/) or [write to the owner](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Bpmkeyfinder",
+        "item": "https://site.example/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "About",
+        "item": "https://site.example/about/"
+      }
+    ]
+  }
+}
