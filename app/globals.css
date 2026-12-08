@@ -47,3 +47,6 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+
+.support-footer{max-width:72rem;margin:auto;padding:1rem 5vw;border-top:1px solid currentColor}.support-footer a{display:inline-block;padding:.5rem 0;color:inherit;text-decoration:underline}
+form[data-shipsite-contact]{max-width:42rem;display:grid;gap:1rem;padding:clamp(1rem,3vw,2rem);background:var(--surface);color:var(--text)}form[data-shipsite-contact] label{display:grid;gap:.4rem;font-weight:600}form[data-shipsite-contact] :is(input,textarea){width:100%;padding:.7rem;font:inherit;color:inherit;border:1px solid currentColor;border-radius:4px;background:white}form[data-shipsite-contact] button{justify-self:start}form[data-shipsite-contact] p:empty{margin:0}

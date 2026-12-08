@@ -38,4 +38,11 @@ import Pricing from "./Pricing";
 import Contact from "./Contact";
 import About from "./About";
 import Home from "./Home";
-export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {"/privacy/":Privacy,"/refund/":Refund,"/terms/":Terms,"/cookies/":Cookies,"/pricing/":Pricing,"/contact/":Contact,"/about/":About,"/":Home};
+const pages: Record<string, ComponentType<NativeRouteProps>> = {"/privacy/":Privacy,"/refund/":Refund,"/terms/":Terms,"/cookies/":Cookies,"/pricing/":Pricing,"/contact/":Contact,"/about/":About,"/":Home};
+
+function withFooter(Page: ComponentType<NativeRouteProps>) {
+  return function SitePage(props: NativeRouteProps) {
+    return <><Page {...props}/><footer className="support-footer"><a href="/contact/">Contact</a></footer></>;
+  };
+}
+export const nativeRoutes = Object.fromEntries(Object.entries(pages).map(([path, Page]) => [path, withFooter(Page)]));
