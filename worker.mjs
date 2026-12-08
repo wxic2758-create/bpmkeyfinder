@@ -120,12 +120,17 @@ export default {
       if (path === '/api/_site/contact') {
         if (request.method !== 'POST') return json({error:'method_not_allowed'},405);
         let data; try {data = await request.json()} catch {return json({error:'invalid_request'},400)}
-        const email = typeof data?.email === 'string' ? data.email.trim() : '', message = typeof data?.message === 'string' ? data.message.trim() : '';
-        if (!/^\S+@\S+\.\S+$/.test(email) || email.length>254 || !message || message.length>4000 || Object.keys(data).some(k=>k!=='message'&&k!=='email')) return json({error:'invalid_request'},400);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return json({error:'invalid_request'},400);
+        if (Object.keys(data).some(k=>k!=='name'&&k!=='email'&&k!=='message')) return json({error:'invalid_request'},400);
+        if (data.name !== undefined && data.name !== null && typeof data.name !== 'string') return json({error:'invalid_request'},400);
+        const name = typeof data.name === 'string' ? data.name.trim() : '';
+        const email = typeof data.email === 'string' ? data.email.trim() : '';
+        const message = typeof data.message === 'string' ? data.message.trim() : '';
+        if (name.length>120 || !/^\S+@\S+\.\S+$/.test(email) || email.length>254 || !message || message.length>4000) return json({error:'invalid_request'},400);
         try {
           const saved = await env.DB.prepare(`INSERT INTO shipsite_contact_messages(id,path,payload,created_at)
             VALUES ('msg_' || lower(hex(randomblob(8))), ?, ?, ?)`)
-            .bind('/contact/', JSON.stringify({name:'', email, message}), new Date().toISOString()).run();
+            .bind('/contact/', JSON.stringify({name, email, message}), new Date().toISOString()).run();
           if (!saved.success || saved.meta?.changes !== 1) return json({error:'contact_unavailable'},503);
         } catch {return json({error:'contact_unavailable'},503)}
         return json({ok:true},201);

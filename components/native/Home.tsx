@@ -1,4 +1,16 @@
-import type {NativeRouteProps} from "./registry";
-import {Header,Section,FAQ} from "./Sections";
+import type { NativeRouteProps } from "./registry";
+import { Header, Section, FAQ } from "./Sections";
 import Analyzer from "./Analyzer";
-export default function Home({content}:NativeRouteProps){return <div className="track-page"><Header c={content}/><Analyzer/><Section s={content.sections[0]}/><Section s={content.sections[1]}/><Section s={content.sections[2]}/><Section s={content.sections[3]}/><FAQ c={content}/></div>}
+
+export default function Home({ content }: NativeRouteProps) {
+  return (
+    <main id="main" className="track-page">
+      <Header c={content} />
+      <Analyzer />
+      {content.sections.map((section) => (
+        <Section key={section.id} s={section} />
+      ))}
+      <FAQ c={content} />
+    </main>
+  );
+}

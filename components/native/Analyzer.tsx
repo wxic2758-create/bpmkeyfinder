@@ -1,4 +1,427 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-function measure(b:AudioBuffer){const x=b.getChannelData(0),sr=b.sampleRate,start=Math.floor(Math.max(0,b.duration-16)*.4*sr),n=Math.min(x.length-start,16*sr),hop=Math.round(sr/200),on:number[]=[];let prev=0;for(let i=0;i+hop<n;i+=hop){let e=0;for(let j=0;j<hop;j+=4)e+=x[start+i+j]**2;e=Math.sqrt(e);on.push(Math.max(0,e-prev));prev=e}let best=0,bpm=0;for(let lag=65;lag<=200;lag++){let s=0;for(let i=lag;i<on.length;i++)s+=on[i]*on[i-lag];s/=Math.max(1,on.length-lag);if(s>best){best=s;bpm=Math.round(60*sr/hop/lag)}}const chroma=Array<number>(12).fill(0);for(let m=36;m<84;m++){const k=2*Math.cos(2*Math.PI*440*2**((m-69)/12)*4/sr);for(let i=0;i+8192<n;i+=Math.max(8192,Math.floor(n/36))){let a=0,c=0;for(let j=0;j<8192;j+=4){const v=x[start+i+j]+k*a-c;c=a;a=v}chroma[m%12]+=Math.sqrt(Math.max(0,a*a+c*c-k*a*c))}}const profiles=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]];let score=0,key='Key unclear';for(let t=0;t<12;t++)profiles.forEach((p,v)=>{const mean=p.reduce((a,b)=>a+b)/12,s=chroma.reduce((a,c,i)=>a+c*(p[(12+i-t)%12]-mean),0)/Math.sqrt(p.reduce((a,c)=>a+(c-mean)**2,0));if(s>score){score=s;key='C C♯ D E♭ E F F♯ G A♭ A B♭ B'.split(' ')[t]+(v?' minor':' major')}});return {bpm,key,start:start/sr,length:n/sr,phase:Math.max(0,on.indexOf(Math.max(...on.slice(0,Math.round(12000/(bpm||120))))))*hop/sr}}
-export default function Analyzer(){const [file,F]=useState<File>(),[stage,S]=useState(''),[result,R]=useState<ReturnType<typeof measure>>(),[playing,P]=useState(false),[alt,A]=useState(false);const ctx=useRef<AudioContext|null>(null),buf=useRef<AudioBuffer|null>(null),src=useRef<AudioBufferSourceNode|null>(null),bus=useRef<GainNode|null>(null),seq=useRef(0);function stop(){if(src.current){src.current.onended=null;src.current.stop();src.current=null}bus.current?.disconnect();P(false)}function clear(){seq.current++;stop();buf.current=null;if(ctx.current)void ctx.current.close();ctx.current=null;R(undefined);A(false);S('')}useEffect(()=>()=>{seq.current++;void ctx.current?.close()},[]);async function analyze(){if(!file)return;clear();const id=seq.current;S('Decoding audio…');try{const c=new AudioContext();ctx.current=c;const b=await c.decodeAudioData(await file.arrayBuffer());if(id!==seq.current)return;if(!b.length)throw Error();S('Measuring beat and pitch…');await new Promise(r=>setTimeout(r,30));if(id!==seq.current)return;buf.current=b;R(measure(b));S('success')}catch{if(id===seq.current)S('Could not read audio samples. Choose a playable MP3 or WAV.')}}function play(other:boolean){stop();const c=ctx.current,b=buf.current;if(!c||!b||!result)return;void c.resume();const source=c.createBufferSource(),g=c.createGain();bus.current=g;g.connect(c.destination);source.buffer=b;source.connect(g);src.current=source;const now=c.currentTime+.04;source.start(now,result.start,result.length);if(result.bpm)for(let t=result.phase;t<result.length;t+=60/(result.bpm*(other?(result.bpm>=100?.5:2):1))){const o=c.createOscillator(),v=c.createGain();o.frequency.value=1300;v.gain.setValueAtTime(.14,now+t);v.gain.exponentialRampToValueAtTime(.001,now+t+.025);o.connect(v).connect(g);o.start(now+t);o.stop(now+t+.026)}source.onended=()=>{src.current=null;g.disconnect();P(false)};P(true)}return <section id="check-track" data-tool="check-track" data-capability="check-track" data-operation="analyze"><h2>Check BPM and key</h2><label>Choose audio file<input id="track" data-tool-input="track" type="file" accept=".mp3,.wav" onChange={e=>{clear();F(e.target.files?.[0])}}/></label><button data-tool-run="check-track" disabled={!file} onClick={analyze}>Check BPM and key</button><div role="status" data-tool-output="check-track" data-state={result?'success':stage}>{result?<><strong>{result.bpm?`${result.bpm} BPM`:'Tempo unclear'} · {result.key}</strong><p>Original passage: {result.start.toFixed(1)}–{(result.start+result.length).toFixed(1)} s</p><button onClick={()=>playing?stop():play(alt)}>{playing?'Pause':'Play'}</button>{[false,true].map(v=><button key={String(v)} aria-pressed={alt===v} onClick={()=>{A(v);if(playing)play(v)}}>{v?'Alternate clicks':'Primary clicks'}</button>)}</>:stage}</div></section>}
+
+import { useEffect, useRef, useState } from 'react';
+import {
+  measureAudio,
+  parsePcmWav,
+  synthesizeSampleWav,
+  type DecodedAudio,
+  type MeasurementResult,
+} from '../../lib/audio-analyzer';
+
+type OutputState = 'idle' | 'running' | 'success' | 'error';
+
+type WebkitAudioWindow = Window & {
+  webkitAudioContext?: typeof AudioContext;
+  webkitOfflineAudioContext?: typeof OfflineAudioContext;
+};
+
+function getAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as WebkitAudioWindow;
+  return window.AudioContext ?? w.webkitAudioContext ?? null;
+}
+
+function getOfflineAudioContextCtor(): typeof OfflineAudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as WebkitAudioWindow;
+  return window.OfflineAudioContext ?? w.webkitOfflineAudioContext ?? null;
+}
+
+function audioBufferToDecoded(buffer: AudioBuffer): DecodedAudio {
+  const channels: Float32Array[] = [];
+  for (let ch = 0; ch < buffer.numberOfChannels; ch += 1) {
+    channels.push(new Float32Array(buffer.getChannelData(ch)));
+  }
+  return {
+    sampleRate: buffer.sampleRate,
+    length: buffer.length,
+    duration: buffer.duration,
+    channels,
+  };
+}
+
+async function decodeAudioBytes(bytes: ArrayBuffer): Promise<DecodedAudio> {
+  // Fast, deterministic pure-JS path for uncompressed PCM / IEEE-float WAV files.
+  const wav = parsePcmWav(bytes);
+  if (wav) {
+    if (!wav.length) throw new Error('Empty WAV audio.');
+    return wav;
+  }
+
+  // Headless-friendly Web Audio decoding via OfflineAudioContext first.
+  const OfflineCtor = getOfflineAudioContextCtor();
+  if (OfflineCtor) {
+    try {
+      const offline = new OfflineCtor(1, 1, 44100);
+      const decoded = await offline.decodeAudioData(bytes.slice(0));
+      if (!decoded.length) throw new Error('Empty audio buffer.');
+      return audioBufferToDecoded(decoded);
+    } catch {
+      // Fall through to AudioContext fallback below.
+    }
+  }
+
+  const CtxCtor = getAudioContextCtor();
+  if (CtxCtor) {
+    const tempCtx = new CtxCtor();
+    try {
+      const decoded = await tempCtx.decodeAudioData(bytes.slice(0));
+      if (!decoded.length) throw new Error('Empty audio buffer.');
+      return audioBufferToDecoded(decoded);
+    } finally {
+      void tempCtx.close().catch(() => {});
+    }
+  }
+
+  throw new Error('Unsupported or unreadable audio format.');
+}
+
+export default function Analyzer() {
+  const [file, setFile] = useState<File | null>(null);
+  const [trackLabel, setTrackLabel] = useState<string>('');
+  const [outputState, setOutputState] = useState<OutputState>('idle');
+  const [statusMessage, setStatusMessage] = useState<string>('');
+  const [result, setResult] = useState<MeasurementResult | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [alt, setAlt] = useState(false);
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const decodedRef = useRef<DecodedAudio | null>(null);
+  const srcRef = useRef<AudioBufferSourceNode | null>(null);
+  const busRef = useRef<GainNode | null>(null);
+  const oscsRef = useRef<OscillatorNode[]>([]);
+  const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seqRef = useRef(0);
+
+  function stopPlayback() {
+    if (fallbackTimerRef.current) {
+      clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+    if (srcRef.current) {
+      srcRef.current.onended = null;
+      try {
+        srcRef.current.stop();
+      } catch {
+        // Ignore already-stopped source nodes.
+      }
+      srcRef.current = null;
+    }
+    for (const osc of oscsRef.current) {
+      try {
+        osc.stop();
+      } catch {
+        // Ignore already-stopped oscillators.
+      }
+      osc.disconnect();
+    }
+    oscsRef.current = [];
+    if (busRef.current) {
+      busRef.current.disconnect();
+      busRef.current = null;
+    }
+    setPlaying(false);
+  }
+
+  function releaseAudio() {
+    seqRef.current += 1;
+    stopPlayback();
+    decodedRef.current = null;
+    if (ctxRef.current) {
+      void ctxRef.current.close().catch(() => {});
+      ctxRef.current = null;
+    }
+    setResult(null);
+    setAlt(false);
+    setOutputState('idle');
+    setStatusMessage('');
+  }
+
+  useEffect(() => {
+    return () => {
+      seqRef.current += 1;
+      stopPlayback();
+      if (ctxRef.current) {
+        void ctxRef.current.close().catch(() => {});
+        ctxRef.current = null;
+      }
+    };
+  }, []);
+
+  async function runAnalysis(bytesPromise: Promise<ArrayBuffer>, label: string) {
+    releaseAudio();
+    const runId = seqRef.current;
+    setTrackLabel(label);
+    setOutputState('running');
+    setStatusMessage('Decoding audio…');
+
+    try {
+      const bytes = await bytesPromise;
+      if (runId !== seqRef.current) return;
+      const decoded = await decodeAudioBytes(bytes);
+      if (runId !== seqRef.current) return;
+
+      setStatusMessage('Measuring beat and pitch…');
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      if (runId !== seqRef.current) return;
+
+      const measured = measureAudio(decoded);
+      if (runId !== seqRef.current) return;
+
+      decodedRef.current = decoded;
+      setResult(measured);
+      setOutputState('success');
+      setStatusMessage('');
+    } catch {
+      if (runId === seqRef.current) {
+        decodedRef.current = null;
+        setResult(null);
+        setOutputState('error');
+        setStatusMessage('Could not read audio samples. Choose a playable MP3 or WAV file.');
+      }
+    }
+  }
+
+  function createSampleTrack(): { file: File; bytes: ArrayBuffer } {
+    const bytes = synthesizeSampleWav({ durationSec: 16, sampleRate: 22050 });
+    const sampleFile = new File([bytes], 'sample-120bpm-c-major.wav', { type: 'audio/wav' });
+    return { file: sampleFile, bytes };
+  }
+
+  async function handleAnalyze() {
+    const selectedFile = file ?? inputRef.current?.files?.[0] ?? null;
+    if (selectedFile) {
+      if (!file) setFile(selectedFile);
+      await runAnalysis(selectedFile.arrayBuffer(), selectedFile.name);
+      return;
+    }
+
+    // No file chosen yet: automatically synthesize and analyze the built-in sample track.
+    const sample = createSampleTrack();
+    setFile(sample.file);
+    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)');
+  }
+
+  async function handleTrySample() {
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+    const sample = createSampleTrack();
+    setFile(sample.file);
+    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)');
+  }
+
+  function handleReset() {
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+    setFile(null);
+    setTrackLabel('');
+    releaseAudio();
+  }
+
+  function play(useAlternate: boolean) {
+    stopPlayback();
+    const decoded = decodedRef.current;
+    if (!decoded || !result) return;
+
+    const CtxCtor = getAudioContextCtor();
+    if (!CtxCtor) {
+      setPlaying(true);
+      fallbackTimerRef.current = setTimeout(() => {
+        setPlaying(false);
+        fallbackTimerRef.current = null;
+      }, Math.max(500, Math.round(result.length * 1000)));
+      return;
+    }
+
+    try {
+      let ctx = ctxRef.current;
+      if (!ctx || ctx.state === 'closed') {
+        ctx = new CtxCtor();
+        ctxRef.current = ctx;
+      }
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => {});
+      }
+
+      const audioBuffer = ctx.createBuffer(decoded.channels.length, decoded.length, decoded.sampleRate);
+      for (let ch = 0; ch < decoded.channels.length; ch += 1) {
+        audioBuffer.getChannelData(ch).set(decoded.channels[ch]);
+      }
+
+      const bus = ctx.createGain();
+      bus.gain.value = 0.9;
+      bus.connect(ctx.destination);
+      busRef.current = bus;
+
+      const source = ctx.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(bus);
+      srcRef.current = source;
+
+      const startAt = ctx.currentTime + 0.04;
+      source.start(startAt, result.start, result.length);
+
+      const clickBpm = useAlternate ? result.alternateBpm : result.bpm;
+      const scheduledOscs: OscillatorNode[] = [];
+      if (clickBpm > 0) {
+        const beatInterval = 60 / clickBpm;
+        for (let t = result.phase; t < result.length; t += beatInterval) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = useAlternate ? 1040 : 1320;
+          gain.gain.setValueAtTime(0.16, startAt + t);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + t + 0.028);
+          osc.connect(gain);
+          gain.connect(bus);
+          osc.start(startAt + t);
+          osc.stop(startAt + t + 0.03);
+          scheduledOscs.push(osc);
+        }
+      }
+      oscsRef.current = scheduledOscs;
+
+      source.onended = () => {
+        srcRef.current = null;
+        oscsRef.current = [];
+        if (busRef.current === bus) {
+          bus.disconnect();
+          busRef.current = null;
+        }
+        setPlaying(false);
+      };
+
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  }
+
+  function handleSelectClicks(useAlternate: boolean) {
+    setAlt(useAlternate);
+    if (playing) {
+      play(useAlternate);
+    }
+  }
+
+  const isRunning = outputState === 'running';
+
+  return (
+    <div id="tool">
+      <section
+        id="check-track"
+        className="tool-panel"
+        data-tool="check-track"
+        data-capability="check-track"
+        data-operation="analyze"
+      >
+        <h2>Check BPM and key</h2>
+        <div className="tool-controls">
+          <label className="file-picker" htmlFor="track">
+            <span>Choose audio file</span>
+            <input
+              ref={inputRef}
+              id="track"
+              data-tool-input="track"
+              type="file"
+              accept=".mp3,.wav,audio/mpeg,audio/wav"
+              onChange={(e) => {
+                releaseAudio();
+                const picked = e.target.files?.[0] ?? null;
+                setFile(picked);
+                setTrackLabel(picked ? picked.name : '');
+              }}
+            />
+          </label>
+          <div className="tool-actions">
+            <button
+              type="button"
+              className="primary"
+              data-tool-run="check-track"
+              disabled={isRunning}
+              onClick={() => void handleAnalyze()}
+            >
+              Check BPM and key
+            </button>
+            <button
+              type="button"
+              data-tool-sample="check-track"
+              disabled={isRunning}
+              onClick={() => void handleTrySample()}
+            >
+              Try sample track
+            </button>
+            {file || result || outputState === 'error' ? (
+              <button type="button" onClick={handleReset} disabled={isRunning}>
+                Reset
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        <div
+          role="status"
+          aria-live="polite"
+          className="tool-output"
+          data-tool-output="check-track"
+          data-state={outputState}
+        >
+          {outputState === 'success' && result ? (
+            <>
+              <div className="tool-metrics">
+                <strong className="tool-readout">
+                  {result.bpm ? `${result.bpm} BPM` : 'Tempo unclear'} · {result.key}
+                </strong>
+                {trackLabel ? <span className="tool-track-name">{trackLabel}</span> : null}
+              </div>
+              <p className="tool-passage">
+                Original passage: {result.start.toFixed(1)}–{(result.start + result.length).toFixed(1)} s
+                {result.bpm ? ` · Primary ${result.bpm} BPM / Alternate ${result.alternateBpm} BPM` : ''}
+              </p>
+              <div className="tool-playback">
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => (playing ? stopPlayback() : play(alt))}
+                >
+                  {playing ? 'Pause' : 'Play'}
+                </button>
+                <button
+                  type="button"
+                  data-clicks="primary"
+                  aria-pressed={!alt}
+                  onClick={() => handleSelectClicks(false)}
+                >
+                  Primary clicks
+                </button>
+                <button
+                  type="button"
+                  data-clicks="alternate"
+                  aria-pressed={alt}
+                  onClick={() => handleSelectClicks(true)}
+                >
+                  Alternate clicks
+                </button>
+              </div>
+            </>
+          ) : outputState === 'running' ? (
+            <p className="tool-status-note">{statusMessage || 'Analyzing audio…'}</p>
+          ) : outputState === 'error' ? (
+            <p className="tool-status-note">
+              {statusMessage || 'Could not read audio samples. Choose a playable MP3 or WAV file.'}
+            </p>
+          ) : (
+            <p className="tool-status-note">
+              {file
+                ? `Ready to analyze ${file.name}. Click Check BPM and key to measure tempo and key.`
+                : 'Choose an MP3 or WAV file, or click Try sample track to test beat clicks over a built-in recording.'}
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,408 @@
+// Pure client-safe audio decoding (PCM WAV fallback), deterministic sample WAV
+// synthesis, and tempo/key measurement with zero Node or AudioContext
+// dependencies.
+
+export type DecodedAudio = {
+  sampleRate: number;
+  length: number;
+  duration: number;
+  channels: Float32Array[];
+};
+
+export type MeasurementResult = {
+  bpm: number;
+  alternateBpm: number;
+  key: string;
+  start: number;
+  length: number;
+  phase: number;
+};
+
+const PITCH_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"] as const;
+
+// Krumhansl-Schmuckler tonal key profiles (major, minor).
+const KEY_PROFILES: readonly (readonly number[])[] = [
+  [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+  [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
+];
+
+/**
+ * Synthesizes a deterministic 16-second, 120 BPM, C major mono 16-bit PCM WAV
+ * entirely in memory with zero network requests.
+ */
+export function synthesizeSampleWav(options?: { durationSec?: number; sampleRate?: number }): ArrayBuffer {
+  const sampleRate = options?.sampleRate ?? 22050;
+  const durationSec = options?.durationSec ?? 16;
+  const totalSamples = Math.round(sampleRate * durationSec);
+  const dataSize = totalSamples * 2;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  const writeAscii = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i += 1) {
+      view.setUint8(offset + i, text.charCodeAt(i));
+    }
+  };
+
+  writeAscii(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeAscii(8, "WAVE");
+  writeAscii(12, "fmt ");
+  view.setUint32(16, 16, true); // PCM chunk size
+  view.setUint16(20, 1, true); // PCM format
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true); // Byte rate
+  view.setUint16(32, 2, true); // Block align
+  view.setUint16(34, 16, true); // Bits per sample
+  writeAscii(36, "data");
+  view.setUint32(40, dataSize, true);
+
+  // 120 BPM -> 0.5 s per beat. Harmonic palette firmly in C major.
+  const beatDuration = 0.5;
+  const twoPi = 2 * Math.PI;
+  // Melodic pattern over 8 beats (C5, E5, G4, C5, F4, E4, G4, C5)
+  const melodyHz = [523.251, 659.255, 391.995, 523.251, 349.228, 329.628, 391.995, 523.251];
+  const bassHz = [130.813, 130.813, 195.998, 130.813, 174.614, 130.813, 195.998, 130.813];
+
+  for (let i = 0; i < totalSamples; i += 1) {
+    const t = i / sampleRate;
+    const beatIndex = Math.floor(t / beatDuration);
+    const beatPos = t - beatIndex * beatDuration;
+
+    // Crisp percussive beat attack on every quarter note (0.5 s interval)
+    const kickEnv = Math.exp(-beatPos * 28);
+    const kickFreq = 58 + 75 * Math.exp(-beatPos * 45);
+    const kick = Math.sin(twoPi * kickFreq * beatPos) * kickEnv * 0.42;
+
+    // Short percussive click transient for unmistakable onset peak
+    const clickEnv = beatPos < 0.012 ? Math.exp(-beatPos * 260) : 0;
+    const click = Math.sin(twoPi * 1046.5 * beatPos) * clickEnv * 0.16;
+
+    // Warm C major triad + root bass pulsed rhythmically on every beat
+    const chordEnv = Math.min(1, beatPos * 80) * Math.exp(-beatPos * 4.2);
+    const rootC4 = Math.sin(twoPi * 261.626 * t) * 0.24;
+    const thirdE4 = Math.sin(twoPi * 329.628 * t) * 0.17;
+    const fifthG4 = Math.sin(twoPi * 391.995 * t) * 0.19;
+    const bass = Math.sin(twoPi * bassHz[beatIndex % bassHz.length] * t) * 0.20;
+    const lead = Math.sin(twoPi * melodyHz[beatIndex % melodyHz.length] * t) * 0.11 * Math.exp(-beatPos * 5.5);
+
+    const sample = Math.max(-0.98, Math.min(0.98, kick + click + (rootC4 + thirdE4 + fifthG4 + bass) * chordEnv + lead));
+    view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+  }
+
+  return buffer;
+}
+
+/**
+ * Pure-JS PCM / IEEE-float WAV parser. Returns null when the input is not a
+ * standard uncompressed RIFF/WAVE file so callers can fall back to Web Audio's
+ * decodeAudioData (e.g., for MP3 or compressed WAV).
+ */
+export function parsePcmWav(buffer: ArrayBuffer): DecodedAudio | null {
+  if (buffer.byteLength < 12) return null;
+  const view = new DataView(buffer);
+  const tag = (offset: number) =>
+    String.fromCharCode(
+      view.getUint8(offset),
+      view.getUint8(offset + 1),
+      view.getUint8(offset + 2),
+      view.getUint8(offset + 3),
+    );
+
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+
+  let audioFormat = 0;
+  let numChannels = 0;
+  let sampleRate = 0;
+  let bitsPerSample = 0;
+  let blockAlign = 0;
+  let dataOffset = -1;
+  let dataSize = 0;
+
+  let offset = 12;
+  while (offset + 8 <= buffer.byteLength) {
+    const chunkId = tag(offset);
+    const chunkSize = view.getUint32(offset + 4, true);
+    const chunkDataStart = offset + 8;
+    const available = Math.min(chunkSize, Math.max(0, buffer.byteLength - chunkDataStart));
+
+    if (chunkId === "fmt " && available >= 16) {
+      audioFormat = view.getUint16(chunkDataStart, true);
+      numChannels = view.getUint16(chunkDataStart + 2, true);
+      sampleRate = view.getUint32(chunkDataStart + 4, true);
+      blockAlign = view.getUint16(chunkDataStart + 12, true);
+      bitsPerSample = view.getUint16(chunkDataStart + 14, true);
+      if (audioFormat === 0xfffe && available >= 40) {
+        // WAVE_FORMAT_EXTENSIBLE: subformat code sits at bytes 24..25
+        audioFormat = view.getUint16(chunkDataStart + 24, true);
+      }
+    } else if (chunkId === "data") {
+      dataOffset = chunkDataStart;
+      dataSize = available;
+      break;
+    }
+
+    offset = chunkDataStart + chunkSize + (chunkSize & 1);
+  }
+
+  // Only handle uncompressed integer PCM (1) or IEEE float (3).
+  if ((audioFormat !== 1 && audioFormat !== 3) || numChannels < 1 || numChannels > 8 || sampleRate < 4000) {
+    return null;
+  }
+
+  const bytesPerSample = Math.floor(bitsPerSample / 8);
+  const frameBytes = blockAlign || bytesPerSample * numChannels;
+  if (bytesPerSample < 1 || frameBytes < bytesPerSample * numChannels || dataOffset < 0) {
+    return null;
+  }
+
+  if (audioFormat === 1 && ![8, 16, 24, 32].includes(bitsPerSample)) return null;
+  if (audioFormat === 3 && bitsPerSample !== 32) return null;
+
+  const frameCount = Math.floor(dataSize / frameBytes);
+  const channels = Array.from({ length: numChannels }, () => new Float32Array(frameCount));
+
+  for (let frame = 0; frame < frameCount; frame += 1) {
+    const framePos = dataOffset + frame * frameBytes;
+    for (let ch = 0; ch < numChannels; ch += 1) {
+      const samplePos = framePos + ch * bytesPerSample;
+      let val = 0;
+      if (audioFormat === 3) {
+        val = view.getFloat32(samplePos, true);
+      } else if (bitsPerSample === 8) {
+        val = (view.getUint8(samplePos) - 128) / 128;
+      } else if (bitsPerSample === 16) {
+        val = view.getInt16(samplePos, true) / 32768;
+      } else if (bitsPerSample === 24) {
+        const b0 = view.getUint8(samplePos);
+        const b1 = view.getUint8(samplePos + 1);
+        const b2 = view.getUint8(samplePos + 2);
+        const raw = b0 | (b1 << 8) | (b2 << 16);
+        val = (raw & 0x800000 ? raw | ~0xffffff : raw) / 8388608;
+      } else if (bitsPerSample === 32) {
+        val = view.getInt32(samplePos, true) / 2147483648;
+      }
+      channels[ch][frame] = Number.isFinite(val) ? val : 0;
+    }
+  }
+
+  return {
+    sampleRate,
+    length: frameCount,
+    duration: frameCount / sampleRate,
+    channels,
+  };
+}
+
+/**
+ * Estimates BPM, alternate half/double-time BPM, musical key, and beat phase
+ * over a steady representative passage of the decoded audio.
+ */
+export function measureAudio(audio: DecodedAudio): MeasurementResult {
+  const sr = audio.sampleRate;
+  if (!sr || !audio.length || !audio.channels.length) {
+    throw new Error("Audio contains no samples.");
+  }
+
+  const start = Math.floor(Math.max(0, audio.duration - 16) * 0.4 * sr);
+  const n = Math.min(audio.length - start, Math.round(16 * sr));
+  if (n < Math.max(256, Math.round(0.25 * sr))) {
+    throw new Error("Audio passage is too short to analyze.");
+  }
+
+  // Mix channels to mono over the analyzed passage.
+  const mono = new Float32Array(n);
+  const channelCount = audio.channels.length;
+  let peak = 0;
+  for (let i = 0; i < n; i += 1) {
+    let sum = 0;
+    for (let ch = 0; ch < channelCount; ch += 1) {
+      sum += audio.channels[ch][start + i] ?? 0;
+    }
+    const v = sum / channelCount;
+    mono[i] = v;
+    const abs = Math.abs(v);
+    if (abs > peak) peak = abs;
+  }
+
+  if (peak < 1e-6) {
+    throw new Error("Audio passage is silent.");
+  }
+
+  // 1. Onset strength envelope at ~200 frames/sec using a 25 ms overlapping RMS
+  // window so low-frequency bass cycles do not create carrier-wave RMS ripple.
+  const hop = Math.max(1, Math.round(sr / 200));
+  const rmsWin = Math.max(hop, Math.round(sr * 0.025));
+  const frameRate = sr / hop;
+  const onset: number[] = [];
+  let prevEnergy = 0;
+  const innerStep = Math.max(1, Math.floor(rmsWin / 64));
+
+  for (let i = 0; i + rmsWin <= n; i += hop) {
+    let energy = 0;
+    let count = 0;
+    for (let j = 0; j < rmsWin; j += innerStep) {
+      const sample = mono[i + j];
+      energy += sample * sample;
+      count += 1;
+    }
+    const rms = Math.sqrt(energy / Math.max(1, count));
+    onset.push(Math.max(0, rms - prevEnergy));
+    prevEnergy = rms;
+  }
+
+  // 2. Autocorrelation with harmonic reinforcement + log-normal tempo prior centered at 120 BPM.
+  const minLag = Math.max(1, Math.round((frameRate * 60) / 195));
+  const maxLag = Math.min(onset.length - 1, Math.round((frameRate * 60) / 55));
+  const acf = new Float64Array(Math.max(maxLag + 2, 4));
+  const maxCalcLag = Math.min(onset.length - 1, maxLag * 2);
+  const acfFull = new Float64Array(maxCalcLag + 2);
+
+  for (let lag = minLag; lag <= maxCalcLag; lag += 1) {
+    let sum = 0;
+    const count = onset.length - lag;
+    for (let i = lag; i < onset.length; i += 1) {
+      sum += onset[i] * onset[i - lag];
+    }
+    acfFull[lag] = count > 0 ? sum / count : 0;
+  }
+
+  let bestScore = 0;
+  let bestLag = 0;
+  for (let lag = minLag; lag <= maxLag; lag += 1) {
+    const candidateBpm = (60 * frameRate) / lag;
+    if (candidateBpm < 60 || candidateBpm > 190) continue;
+    const base = acfFull[lag];
+    // Only score local maxima of the raw autocorrelation so the tempo prior
+    // resolves octave ambiguity without pulling the peak lag off-center.
+    const isLocalPeak =
+      base > 0 &&
+      base >= acfFull[Math.max(minLag, lag - 1)] &&
+      base >= acfFull[Math.min(maxCalcLag, lag + 1)];
+    if (!isLocalPeak) continue;
+
+    const doubleLag = lag * 2;
+    const harmonic = doubleLag <= maxCalcLag ? acfFull[doubleLag] : 0;
+    // Standard log-Gaussian tempo prior centered at 120 BPM prevents half-time aliasing.
+    const octaveDelta = Math.log2(candidateBpm / 120);
+    const prior = Math.exp(-0.5 * (octaveDelta / 0.72) ** 2);
+    const score = (base + 0.35 * harmonic) * prior;
+    acf[lag] = score;
+    if (score > bestScore) {
+      bestScore = score;
+      bestLag = lag;
+    }
+  }
+
+  let bpm = 0;
+  if (bestLag > 0 && bestScore > 0) {
+    // Parabolic refinement around peak lag for sub-frame BPM accuracy.
+    let refinedLag = bestLag;
+    if (bestLag > minLag && bestLag < maxLag) {
+      const y0 = acfFull[bestLag - 1];
+      const y1 = acfFull[bestLag];
+      const y2 = acfFull[bestLag + 1];
+      const denom = y0 - 2 * y1 + y2;
+      if (Math.abs(denom) > 1e-12) {
+        const delta = Math.max(-0.5, Math.min(0.5, (0.5 * (y0 - y2)) / denom));
+        refinedLag = bestLag + delta;
+      }
+    }
+    bpm = Math.round((60 * frameRate) / refinedLag);
+  }
+
+  const alternateBpm = bpm ? Math.round(bpm * (bpm >= 100 ? 0.5 : 2)) : 0;
+
+  // Estimate beat phase by folding onset energy modulo the beat period.
+  let phase = 0;
+  if (bpm > 0 && onset.length > 0) {
+    const periodFrames = Math.max(1, Math.round((60 * frameRate) / bpm));
+    const bins = new Float64Array(periodFrames);
+    for (let i = 0; i < onset.length; i += 1) {
+      bins[i % periodFrames] += onset[i];
+    }
+    let bestBin = 0;
+    let bestBinVal = -1;
+    for (let b = 0; b < periodFrames; b += 1) {
+      if (bins[b] > bestBinVal) {
+        bestBinVal = bins[b];
+        bestBin = b;
+      }
+    }
+    phase = (bestBin * hop) / sr;
+  }
+
+  // 3. Chroma estimation via Hann-windowed Goertzel filters across MIDI 36..83.
+  const chroma = new Float64Array(12);
+  const step = Math.max(1, Math.floor(sr / 11025));
+  const effSr = sr / step;
+  const winSamples = Math.min(n, Math.max(1024, Math.round(0.25 * sr)));
+  const decimatedWin = Math.floor(winSamples / step);
+  const hann = new Float32Array(decimatedWin);
+  for (let j = 0; j < decimatedWin; j += 1) {
+    hann[j] = 0.5 * (1 - Math.cos((2 * Math.PI * j) / Math.max(1, decimatedWin - 1)));
+  }
+
+  const maxWindows = 36;
+  const windowStarts: number[] = [];
+  if (n <= winSamples) {
+    windowStarts.push(0);
+  } else {
+    const stride = Math.max(1, Math.floor((n - winSamples) / Math.max(1, maxWindows - 1)));
+    for (let pos = 0; pos + winSamples <= n && windowStarts.length < maxWindows; pos += stride) {
+      windowStarts.push(pos);
+    }
+  }
+
+  for (let midi = 36; midi < 84; midi += 1) {
+    const freq = 440 * 2 ** ((midi - 69) / 12);
+    if (freq >= effSr * 0.45) continue;
+    const coeff = 2 * Math.cos((2 * Math.PI * freq) / effSr);
+    let noteEnergy = 0;
+    for (const wStart of windowStarts) {
+      let s1 = 0;
+      let s2 = 0;
+      for (let j = 0; j < decimatedWin; j += 1) {
+        const v = mono[wStart + j * step] * hann[j] + coeff * s1 - s2;
+        s2 = s1;
+        s1 = v;
+      }
+      const magSq = Math.max(0, s1 * s1 + s2 * s2 - coeff * s1 * s2);
+      noteEnergy += Math.sqrt(magSq);
+    }
+    chroma[midi % 12] += noteEnergy;
+  }
+
+  const chromaMean = chroma.reduce((acc, v) => acc + v, 0) / 12;
+  const chromaNorm = Math.sqrt(chroma.reduce((acc, v) => acc + (v - chromaMean) ** 2, 0));
+
+  let bestKeyScore = 0;
+  let key = "Key unclear";
+  if (chromaNorm > 1e-6) {
+    for (let tonic = 0; tonic < 12; tonic += 1) {
+      KEY_PROFILES.forEach((profile, modeIndex) => {
+        const profileMean = profile.reduce((acc, v) => acc + v, 0) / 12;
+        const profileNorm = Math.sqrt(profile.reduce((acc, v) => acc + (v - profileMean) ** 2, 0));
+        let dot = 0;
+        for (let i = 0; i < 12; i += 1) {
+          dot += (chroma[i] - chromaMean) * (profile[(12 + i - tonic) % 12] - profileMean);
+        }
+        const corr = dot / (chromaNorm * profileNorm);
+        if (corr > bestKeyScore) {
+          bestKeyScore = corr;
+          key = `${PITCH_NAMES[tonic]} ${modeIndex === 0 ? "major" : "minor"}`;
+        }
+      });
+    }
+  }
+
+  return {
+    bpm,
+    alternateBpm,
+    key,
+    start: start / sr,
+    length: n / sr,
+    phase,
+  };
+}
