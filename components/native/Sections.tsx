@@ -1,5 +1,104 @@
-import type {PageContent,PageSection} from '../../lib/content';
-export function Header({c}:{c:PageContent}){return <header><h1>{c.h1}</h1><p>{c.heroText}</p></header>}
-function inlineLinks(text:string){return text.split(/(\[[^\]]+\]\(\/[^)]*\))/g).map((part,index)=>{const link=/^\[([^\]]+)\]\((\/(?!\/)[^)]*)\)$/.exec(part);return link?<a key={index} href={link[2]}>{link[1]}</a>:part})}
-export function Section({s}:{s:PageSection}){return <section id={s.id}><h2>{s.title}</h2>{s.body&&<p>{s.body}</p>}{s.items?.map(x=><article key={x.body}><h3>{x.title}</h3><p>{inlineLinks(x.body)}</p></article>)}{s.steps&&<ol>{s.steps.map(x=><li key={x.title}><strong>{x.title}</strong><p>{x.body}</p></li>)}</ol>}{s.table&&<table><caption>{s.table.caption}</caption><thead><tr>{s.table.columns.map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{s.table.rows.map((r,i)=><tr key={i}>{r.cells.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table>}</section>}
-export function FAQ({c}:{c:PageContent}){return <>{c.faq?.map(x=><details key={x.question}><summary>{x.question}</summary><p>{x.answer}</p></details>)}</>}
+import type { ReactNode } from 'react';
+import type { PageContent, PageSection } from '../../lib/content';
+
+const INLINE_LINK_SPLIT = /(\[[^\]]+\]\((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+)\))/g;
+const INLINE_LINK_MATCH = /^\[([^\]]+)\]\(((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+))\)$/;
+
+export function inlineLinks(text: string): ReactNode {
+  if (!text || !text.includes('](')) return text;
+  return text.split(INLINE_LINK_SPLIT).map((part, index) => {
+    const match = INLINE_LINK_MATCH.exec(part);
+    if (!match) return part;
+    const [, label, href] = match;
+    if (href.startsWith('https://')) {
+      return (
+        <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+          {label}
+        </a>
+      );
+    }
+    return (
+      <a key={index} href={href}>
+        {label}
+      </a>
+    );
+  });
+}
+
+export function Header({ c }: { c: PageContent }) {
+  return (
+    <header className="page-header">
+      <h1>{c.h1}</h1>
+      {c.heroText ? <p className="hero-lead">{inlineLinks(c.heroText)}</p> : null}
+    </header>
+  );
+}
+
+export function Section({ s }: { s: PageSection }) {
+  return (
+    <section id={s.id} className="content-section">
+      <h2>{s.title}</h2>
+      {s.body ? <p>{inlineLinks(s.body)}</p> : null}
+      {s.items?.length ? (
+        <div className="card-grid">
+          {s.items.map((item, idx) => (
+            <article key={`${item.title}-${idx}`} className="info-card">
+              <h3>{item.title}</h3>
+              <p>{inlineLinks(item.body)}</p>
+            </article>
+          ))}
+        </div>
+      ) : null}
+      {s.steps?.length ? (
+        <ol className="step-list">
+          {s.steps.map((step) => (
+            <li key={step.title}>
+              <strong>{step.title}</strong>
+              <p>{inlineLinks(step.body)}</p>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {s.table ? (
+        <div className="table-wrap">
+          <table>
+            {s.table.caption ? <caption>{s.table.caption}</caption> : null}
+            <thead>
+              <tr>
+                {s.table.columns.map((col) => (
+                  <th key={col} scope="col">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {s.table.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.cells.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{inlineLinks(cell)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export function FAQ({ c }: { c: PageContent }) {
+  if (!c.faq?.length) return null;
+  return (
+    <section className="faq-section" aria-label="Frequently asked questions">
+      <h2>Frequently asked questions</h2>
+      {c.faq.map((entry) => (
+        <details key={entry.question}>
+          <summary>{entry.question}</summary>
+          <p>{inlineLinks(entry.answer)}</p>
+        </details>
+      ))}
+    </section>
+  );
+}
