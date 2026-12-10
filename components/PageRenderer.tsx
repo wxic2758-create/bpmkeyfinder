@@ -261,6 +261,10 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const renderConfig = locale ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) } : config;
   const preview = isPreviewDeployment();
   const deployedVersionId = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID ?? "unversioned";
+  const rawGa4 = config.analyticsTags?.ga4?.trim() ?? "";
+  const ga4Id = !preview && /^G-[A-Z0-9]{4,24}$/.test(rawGa4) ? rawGa4 : null;
+  const rawClarity = config.analyticsTags?.clarity?.trim() ?? "";
+  const clarityId = !preview && /^[a-z0-9]{6,32}$/i.test(rawClarity) ? rawClarity : null;
   // No analytics, ads, sign-in or checkout script, preview notice or skip
   // link is stamped here (owner 2026-11-20): the site's own code adds each
   // with the owner's connected accounts (.shipsite/plan/owner-accounts.md),
@@ -411,6 +415,25 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <meta name="twitter:description" content={pageDescription} />
         {ogImage ? <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} /> : null}
         {pageGraph ? <script type="application/ld+json">{JSON.stringify(pageGraph)}</script> : null}
+        {ga4Id ? (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
+            <script
+              id="shipsite-ga4-init"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)});`,
+              }}
+            />
+          </>
+        ) : null}
+        {clarityId ? (
+          <script
+            id="shipsite-clarity"
+            dangerouslySetInnerHTML={{
+              __html: `(function(c,l,a,r,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=${JSON.stringify(`https://www.clarity.ms/tag/${clarityId}`)};y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script");`,
+            }}
+          />
+        ) : null}
         {/* PageRenderer owns <head>, so Next never injects app/globals.css.
             The page's whole look is the site's own: its recipe below and the
             styles its engineer writes. */}

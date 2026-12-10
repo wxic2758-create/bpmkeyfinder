@@ -86,6 +86,18 @@ export function httpsRedirectFor(requestUrl) {
   return url.toString();
 }
 
+// - Requests to www.tunebpmkey.com (http or https) redirect permanently in a
+//   single hop to the apex https://tunebpmkey.com preserving path and query.
+export function wwwRedirectFor(requestUrl) {
+  let url;
+  try { url = new URL(requestUrl); } catch { return null; }
+  if (url.hostname.toLowerCase() !== "www.tunebpmkey.com") return null;
+  url.protocol = "https:";
+  url.hostname = "tunebpmkey.com";
+  url.port = "";
+  return url.toString();
+}
+
 // - A page or crawler request is moved with 301. Any other method (a
 //   webhook or form POST sent to http) gets 308, because a 301 lets the
 //   client resend it as a GET without its body.
@@ -112,6 +124,8 @@ export function cacheControlFor(pathname, status) {
 
 export default {
   async fetch(request, env) {
+    const wwwUrl = wwwRedirectFor(request.url);
+    if (wwwUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: wwwUrl, "Cache-Control": "public, max-age=3600" } });
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;

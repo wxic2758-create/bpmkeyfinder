@@ -760,6 +760,10 @@
     }
   ],
   "footerNote": "An independent site run by its owner.",
+  "analyticsTags": {
+    "ga4": "G-92RLLQMPVP",
+    "clarity": "zq8cjazwql"
+  },
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [

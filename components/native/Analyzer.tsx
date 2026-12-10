@@ -14,7 +14,22 @@ type OutputState = 'idle' | 'running' | 'success' | 'error';
 type WebkitAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
   webkitOfflineAudioContext?: typeof OfflineAudioContext;
+  gtag?: (command: 'event', eventName: string, params?: Record<string, string | number | boolean>) => void;
 };
+
+type AudioSourceKind = 'sample' | 'upload';
+
+function trackEvent(eventName: string, params?: Record<string, string | number | boolean>) {
+  if (typeof window === 'undefined') return;
+  try {
+    const gtag = (window as WebkitAudioWindow).gtag;
+    if (typeof gtag === 'function') {
+      gtag('event', eventName, params);
+    }
+  } catch {
+    // Analytics must never interrupt audio analysis or playback.
+  }
+}
 
 function getAudioContextCtor(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -79,6 +94,7 @@ async function decodeAudioBytes(bytes: ArrayBuffer): Promise<DecodedAudio> {
 
 export default function Analyzer() {
   const [file, setFile] = useState<File | null>(null);
+  const [fileSource, setFileSource] = useState<AudioSourceKind>('upload');
   const [trackLabel, setTrackLabel] = useState<string>('');
   const [outputState, setOutputState] = useState<OutputState>('idle');
   const [statusMessage, setStatusMessage] = useState<string>('');
@@ -150,18 +166,20 @@ export default function Analyzer() {
     };
   }, []);
 
-  async function runAnalysis(bytesPromise: Promise<ArrayBuffer>, label: string) {
+  async function runAnalysis(bytesPromise: Promise<ArrayBuffer>, label: string, source: AudioSourceKind) {
     releaseAudio();
     const runId = seqRef.current;
     setTrackLabel(label);
     setOutputState('running');
     setStatusMessage('Decoding audio…');
+    trackEvent('task_start', { source });
 
     try {
       const bytes = await bytesPromise;
       if (runId !== seqRef.current) return;
       const decoded = await decodeAudioBytes(bytes);
       if (runId !== seqRef.current) return;
+      trackEvent('readable_file', { source });
 
       setStatusMessage('Measuring beat and pitch…');
       await new Promise((resolve) => setTimeout(resolve, 16));
@@ -174,6 +192,7 @@ export default function Analyzer() {
       setResult(measured);
       setOutputState('success');
       setStatusMessage('');
+      trackEvent('task_complete', { source, has_bpm: measured.bpm > 0 });
     } catch {
       if (runId === seqRef.current) {
         decodedRef.current = null;
@@ -191,17 +210,23 @@ export default function Analyzer() {
   }
 
   async function handleAnalyze() {
-    const selectedFile = file ?? inputRef.current?.files?.[0] ?? null;
+    const inputFile = inputRef.current?.files?.[0] ?? null;
+    const selectedFile = file ?? inputFile;
     if (selectedFile) {
-      if (!file) setFile(selectedFile);
-      await runAnalysis(selectedFile.arrayBuffer(), selectedFile.name);
+      const source: AudioSourceKind = file ? fileSource : 'upload';
+      if (!file) {
+        setFile(selectedFile);
+        setFileSource('upload');
+      }
+      await runAnalysis(selectedFile.arrayBuffer(), selectedFile.name, source);
       return;
     }
 
     // No file chosen yet: automatically synthesize and analyze the built-in sample track.
     const sample = createSampleTrack();
     setFile(sample.file);
-    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)');
+    setFileSource('sample');
+    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)', 'sample');
   }
 
   async function handleTrySample() {
@@ -210,7 +235,8 @@ export default function Analyzer() {
     }
     const sample = createSampleTrack();
     setFile(sample.file);
-    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)');
+    setFileSource('sample');
+    await runAnalysis(Promise.resolve(sample.bytes), 'Built-in sample (120 BPM · C major)', 'sample');
   }
 
   function handleReset() {
@@ -218,6 +244,7 @@ export default function Analyzer() {
       inputRef.current.value = '';
     }
     setFile(null);
+    setFileSource('upload');
     setTrackLabel('');
     releaseAudio();
   }
@@ -230,6 +257,7 @@ export default function Analyzer() {
     const CtxCtor = getAudioContextCtor();
     if (!CtxCtor) {
       setPlaying(true);
+      trackEvent('check_play', { clicks: useAlternate ? 'alternate' : 'primary' });
       fallbackTimerRef.current = setTimeout(() => {
         setPlaying(false);
         fallbackTimerRef.current = null;
@@ -295,6 +323,7 @@ export default function Analyzer() {
       };
 
       setPlaying(true);
+      trackEvent('check_play', { clicks: useAlternate ? 'alternate' : 'primary' });
     } catch {
       setPlaying(false);
     }
@@ -332,6 +361,7 @@ export default function Analyzer() {
                 releaseAudio();
                 const picked = e.target.files?.[0] ?? null;
                 setFile(picked);
+                setFileSource('upload');
                 setTrackLabel(picked ? picked.name : '');
               }}
             />
