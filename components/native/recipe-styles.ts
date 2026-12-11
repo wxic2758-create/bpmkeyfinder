@@ -4,16 +4,16 @@
 // recipe and the styles its engineer writes. Rules that fetch, execute or
 // cover the page are not allowed in it.
 export const recipeStyles: string = `:root {
-  --background: #53CBA7;
-  --surface: #FAFFFC;
-  --text: #082E29;
-  --text-muted: #1E4942;
-  --accent: #064D40;
-  --accent-hover: #083B32;
-  --accent-active: #02251E;
-  --secondary: #CCEDE2;
-  --border: rgba(8, 46, 41, 0.2);
-  --shadow: 0 12px 30px rgba(8, 46, 41, 0.1);
+  --background: #F4F6F2;
+  --surface: #FFFFFF;
+  --text: #173538;
+  --text-muted: #476268;
+  --accent: #006A60;
+  --accent-hover: #00554D;
+  --accent-active: #003F39;
+  --secondary: #E4F2ED;
+  --border: #C9DAD5;
+  --shadow: 0 18px 55px rgba(20, 55, 52, 0.08);
   --section: 64px;
 }
 

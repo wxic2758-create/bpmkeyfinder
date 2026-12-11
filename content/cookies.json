@@ -1,25 +1,25 @@
 {
-  "title": "Cookie Policy — Bpmkeyfinder",
-  "description": "Cookie Policy for Bpmkeyfinder: data practices, commitments, and how to reach the operator.",
+  "title": "Cookies and Browser Storage | TuneBPMKey",
+  "description": "How TuneBPMKey uses browser storage for language preference and analytics services.",
   "h1": "Cookie Policy",
-  "heroText": "This page states the cookie policy for Bpmkeyfinder. Practices change only after this page is updated.",
+  "heroText": "The analyzer stores your language choice locally. The production site also loads analytics services that may use cookies or browser identifiers.",
   "ctas": [],
   "sections": [
     {
-      "id": "cookies",
-      "title": "Cookies",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "storage",
+      "title": "Language preference",
+      "body": "The language menu stores your explicit choice in browser local storage under tunebpmkey-language. Clearing this site’s storage removes that preference."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "analytics",
+      "title": "Analytics services",
+      "body": "Google Analytics 4 and Microsoft Clarity load on the production site. Their standard tags may set analytics cookies and use browser identifiers to measure visits and interactions. Cloudflare may also collect operational and performance data. For more detail, see the [privacy page](/privacy/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Cookie Policy",
-    "dateModified": "2026-12-08"
+    "dateModified": "2026-12-11"
   }
 }

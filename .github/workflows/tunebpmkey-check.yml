@@ -1,0 +1,26 @@
+name: TuneBPMKey preview checks
+
+on:
+  pull_request:
+    branches: [shipsite/run_71561b76-6db]
+  push:
+    branches: [feat/tunebpmkey-ux-20261211]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run qa
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BUILD_ENV: preview
+          NEXT_PUBLIC_SITE_URL: https://shipsite-site-prj-0de333d6-743-bpmkeyfinder-preview.wxic2758.workers.dev

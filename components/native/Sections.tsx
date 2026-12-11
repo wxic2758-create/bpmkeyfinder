@@ -1,5 +1,8 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import type { PageContent, PageSection } from '../../lib/content';
+import { useHomeLocale } from '../../lib/home-i18n';
 
 const INLINE_LINK_SPLIT = /(\[[^\]]+\]\((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+)\))/g;
 const INLINE_LINK_MATCH = /^\[([^\]]+)\]\(((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+))\)$/;
@@ -89,10 +92,11 @@ export function Section({ s }: { s: PageSection }) {
 }
 
 export function FAQ({ c }: { c: PageContent }) {
+  const { t } = useHomeLocale();
   if (!c.faq?.length) return null;
   return (
-    <section className="faq-section" aria-label="Frequently asked questions">
-      <h2>Frequently asked questions</h2>
+    <section className="faq-section" aria-label={t.faqTitle}>
+      <h2>{t.faqTitle}</h2>
       {c.faq.map((entry) => (
         <details key={entry.question}>
           <summary>{entry.question}</summary>

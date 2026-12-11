@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.open-next/
+dist/
+tsconfig.tsbuildinfo
+.wrangler/
+.cache/
+AGENTS.md
