@@ -59,5 +59,10 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-0de333d6-743-bpmkeyfinder.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://tunebpmkey.com"
 SHIPSITE_ENVIRONMENT = "production"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "shipsite-prj-0de333d6-743-bpmkeyfinder"
+database_id = "c7e43fb3-a900-4ea9-ab61-accbad8c09d1"

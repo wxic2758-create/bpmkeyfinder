@@ -1,11 +1,11 @@
 {
-  "name": "Bpmkeyfinder",
-  "short_name": "Bpmkeyfinder",
+  "name": "TuneBPMKey",
+  "short_name": "TuneBPMKey",
   "description": "Estimate BPM and musical key from your audio file on your device, then listen back to check the result.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#53cba7",
-  "theme_color": "#53cba7",
+  "background_color": "#f4f6f2",
+  "theme_color": "#f4f6f2",
   "icons": [
     {
       "src": "/favicon.svg",

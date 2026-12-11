@@ -1,14 +1,14 @@
 {
-  "title": "Terms of Service — Bpmkeyfinder",
-  "description": "Terms of Service for Bpmkeyfinder: data practices, commitments, and how to reach the operator.",
+  "title": "Terms of Service — TuneBPMKey",
+  "description": "Terms of Service for TuneBPMKey: data practices, commitments, and how to reach the operator.",
   "h1": "Terms of Service",
-  "heroText": "This page states the terms of service for Bpmkeyfinder. Practices change only after this page is updated.",
+  "heroText": "This page states the terms of service for TuneBPMKey. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
       "id": "terms",
       "title": "Terms",
-      "body": "By using Bpmkeyfinder you agree to these terms. If you do not agree, please stop using the site. The basic tool is free to use; use beyond the free allowance needs an account, and the price, renewal, cancellation and refund of a paid plan are as stated on the pricing page and in the refund policy."
+      "body": "By using TuneBPMKey you agree to these terms. The single-track analyzer is free. Pro is not available, and this site does not currently offer paid accounts or checkout."
     },
     {
       "id": "acceptable-use",
@@ -23,7 +23,7 @@
     {
       "id": "intellectual-property",
       "title": "Intellectual Property",
-      "body": "The site's text, design, code and images belong to the operator of Bpmkeyfinder or its licensors. You may use the results you create with the site's tools for personal or commercial purposes; you may not copy or resell the site itself without permission."
+      "body": "The site's text, design, code and images belong to the operator of TuneBPMKey or its licensors. You may use the results you create with the site's tools for personal or commercial purposes; you may not copy or resell the site itself without permission."
     },
     {
       "id": "no-warranty",
@@ -50,6 +50,6 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Terms of Service",
-    "dateModified": "2026-12-08"
+    "dateModified": "2026-12-11"
   }
 }

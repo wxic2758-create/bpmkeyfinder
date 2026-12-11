@@ -1,7 +1,7 @@
 {
-  "title": "Contact Bpmkeyfinder",
-  "description": "Write to Bpmkeyfinder about an audio estimate, billing or a privacy request.",
-  "h1": "Contact Bpmkeyfinder",
+  "title": "Contact TuneBPMKey",
+  "description": "Write to TuneBPMKey about an audio estimate, a feature or a privacy request.",
+  "h1": "Contact TuneBPMKey",
   "heroText": "Write to the owner using the form on this page. Don't attach audio or include card details or passwords.",
   "ctas": [],
   "sections": [
@@ -19,8 +19,8 @@
           "body": "Describe the step you can't complete and what you need to take away from it."
         },
         {
-          "title": "Billing or privacy",
-          "body": "For billing, include the receipt reference. For a data request, say what you want to access, correct or delete."
+          "title": "Privacy request",
+          "body": "Say what data you want to access, correct or delete. Do not include audio or sensitive information."
         }
       ]
     },

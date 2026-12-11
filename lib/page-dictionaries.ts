@@ -1,0 +1,43 @@
+import type { Locale } from './home-i18n';
+import en from '../locales/pages/en.json';
+
+export type PageCopy = Record<string, string>;
+export const defaultPageCopy: PageCopy = en;
+export const loadPageCopy: Record<Locale, () => Promise<PageCopy>> = {
+  en: async () => en,
+  'ar': async () => (await import('../locales/pages/ar.json')).default,
+  'ca': async () => (await import('../locales/pages/ca.json')).default,
+  'cs': async () => (await import('../locales/pages/cs.json')).default,
+  'da': async () => (await import('../locales/pages/da.json')).default,
+  'de': async () => (await import('../locales/pages/de.json')).default,
+  'el': async () => (await import('../locales/pages/el.json')).default,
+  'es-ES': async () => (await import('../locales/pages/es-ES.json')).default,
+  'es-MX': async () => (await import('../locales/pages/es-MX.json')).default,
+  'fi': async () => (await import('../locales/pages/fi.json')).default,
+  'fr-FR': async () => (await import('../locales/pages/fr-FR.json')).default,
+  'fr-CA': async () => (await import('../locales/pages/fr-CA.json')).default,
+  'he': async () => (await import('../locales/pages/he.json')).default,
+  'hi': async () => (await import('../locales/pages/hi.json')).default,
+  'hr': async () => (await import('../locales/pages/hr.json')).default,
+  'hu': async () => (await import('../locales/pages/hu.json')).default,
+  'id': async () => (await import('../locales/pages/id.json')).default,
+  'it': async () => (await import('../locales/pages/it.json')).default,
+  'ja': async () => (await import('../locales/pages/ja.json')).default,
+  'ko': async () => (await import('../locales/pages/ko.json')).default,
+  'ms': async () => (await import('../locales/pages/ms.json')).default,
+  'nl': async () => (await import('../locales/pages/nl.json')).default,
+  'no': async () => (await import('../locales/pages/no.json')).default,
+  'pl': async () => (await import('../locales/pages/pl.json')).default,
+  'pt-BR': async () => (await import('../locales/pages/pt-BR.json')).default,
+  'pt-PT': async () => (await import('../locales/pages/pt-PT.json')).default,
+  'ro': async () => (await import('../locales/pages/ro.json')).default,
+  'ru': async () => (await import('../locales/pages/ru.json')).default,
+  'sk': async () => (await import('../locales/pages/sk.json')).default,
+  'sv': async () => (await import('../locales/pages/sv.json')).default,
+  'th': async () => (await import('../locales/pages/th.json')).default,
+  'tr': async () => (await import('../locales/pages/tr.json')).default,
+  'uk': async () => (await import('../locales/pages/uk.json')).default,
+  'vi': async () => (await import('../locales/pages/vi.json')).default,
+  'zh-CN': async () => (await import('../locales/pages/zh-CN.json')).default,
+  'zh-TW': async () => (await import('../locales/pages/zh-TW.json')).default,
+};

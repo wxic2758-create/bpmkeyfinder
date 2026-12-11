@@ -1,7 +1,7 @@
 {
-  "title": "Audio BPM and Key Finder | Bpmkeyfinder",
-  "description": "Estimate BPM and musical key from your audio file on your device, then listen back to check the result.",
-  "brandName": "Bpmkeyfinder",
+  "title": "TuneBPMKey — Free BPM & Key Finder",
+  "description": "Find a track’s BPM and musical key in your browser, then compare beat clicks with its original audio.",
+  "brandName": "TuneBPMKey",
   "domain": "bpmkeyfinder.shipsite-preview.dev",
   "language": "en",
   "locales": [],
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Bpmkeyfinder: Free BPM & Key Finder",
-      "description": "Use Bpmkeyfinder to estimate BPM and musical key for free from your audio file. Compare beat clicks over the same passage before mixing.",
+      "title": "TuneBPMKey — Free BPM & Key Finder",
+      "description": "Find a track’s BPM and musical key in your browser. Compare a metronome with original audio. Free, with no account or audio upload.",
       "index": true,
       "canonical": "/",
       "navLabel": "BPM & Key Finder",
@@ -42,13 +42,13 @@
       "copyContractRef": "copy:d33aba3b7c379e6c4f9d95be9366e6fba79e09a84ce6784e31dd3d4f6b6c2033",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Bpmkeyfinder Pricing: Free and Pro",
-      "description": "Compare Bpmkeyfinder pricing for individual tracks and recurring library work. See Pro billing, limits, cancellation and refunds.",
+      "title": "Pricing | TuneBPMKey",
+      "description": "The free BPM and key finder is available now. Pro features are planned, with no checkout or subscription available yet.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -71,13 +71,13 @@
       "copyContractRef": "copy:2745d77441c02acf8cb4dc5dc93c840a12acc4a8023e22ebbbb7672b16ba264f",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "About Bpmkeyfinder",
-      "description": "How Bpmkeyfinder estimates tempo and key, where the method can be uncertain, and who runs the site.",
+      "title": "About TuneBPMKey",
+      "description": "How TuneBPMKey estimates tempo and key, where the method can be uncertain, and who runs the site.",
       "index": false,
       "canonical": "/about/",
       "navLabel": "About",
@@ -99,13 +99,13 @@
       "copyContractRef": "copy:711daf22754839cca8e4c92a6b7106ba47cabea543c031af2b73eb1afcfc58fa",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Privacy and Data Use | Bpmkeyfinder",
-      "description": "See what stays on your device and what Bpmkeyfinder uses for site counts, subscriptions and exports.",
+      "title": "Privacy and Data Use | TuneBPMKey",
+      "description": "How TuneBPMKey processes audio locally and uses Google Analytics, Microsoft Clarity and contact form data.",
       "index": false,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -127,16 +127,16 @@
       "copyContractRef": "copy:28eb9b44a4bf20efbb0e1990f0b20637c7ef4bb33fc41787e68223d3eda6d569",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Contact Bpmkeyfinder",
-      "description": "Write to Bpmkeyfinder about an audio estimate, billing or a privacy request.",
+      "title": "Contact TuneBPMKey",
+      "description": "Write to TuneBPMKey about an audio estimate, a feature or a privacy request.",
       "index": false,
       "canonical": "/contact/",
-      "navLabel": "Contact Bpmkeyfinder",
+      "navLabel": "Contact TuneBPMKey",
       "routeArchetype": "article_guide",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
@@ -154,16 +154,16 @@
       "copyContractRef": "copy:707ad4a56c705f15cfe09ecce4403e409a71565dcf967fa4a51332ecbc492a1c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "Terms of Use | Bpmkeyfinder",
-      "description": "Terms for using the analyzer and subscribing to Bpmkeyfinder Pro.",
+      "title": "Terms of Use | TuneBPMKey",
+      "description": "Terms for using the analyzer and subscribing to TuneBPMKey Pro.",
       "index": false,
       "canonical": "/terms/",
-      "navLabel": "Terms of Use | Bpmkeyfinder",
+      "navLabel": "Terms of Use | TuneBPMKey",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
@@ -181,16 +181,16 @@
       "copyContractRef": "copy:b4c5a83272d462b4c0bcffbc64e1dcd392b489eab75d850a107eaaa6c08ef41b",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/cookies/",
       "contentKey": "cookies",
-      "title": "Cookies and Browser Storage | Bpmkeyfinder",
-      "description": "See how Bpmkeyfinder uses browser storage for sign-in and saved work, without advertising or analytics cookies.",
+      "title": "Cookies and Browser Storage | TuneBPMKey",
+      "description": "How TuneBPMKey uses browser storage for language preference and analytics services.",
       "index": false,
       "canonical": "/cookies/",
-      "navLabel": "Cookies and Browser Storage | Bpmkeyfinder",
+      "navLabel": "Cookies and Browser Storage | TuneBPMKey",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
@@ -208,16 +208,16 @@
       "copyContractRef": "copy:43e475ef9eddb7b275be1c3089d5043fa3c432bed09f04b9baf04f31a8c35f91",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/refund/",
       "contentKey": "refund",
-      "title": "Refund Policy | Bpmkeyfinder",
-      "description": "Find out how to request a refund for Bpmkeyfinder Pro and what happens when you stop renewal.",
+      "title": "Refund Policy | TuneBPMKey",
+      "description": "TuneBPMKey Pro is not on sale; no payments or subscriptions are currently accepted.",
       "index": false,
       "canonical": "/refund/",
-      "navLabel": "Refund Policy | Bpmkeyfinder",
+      "navLabel": "Refund Policy | TuneBPMKey",
       "routeArchetype": "legal",
       "indexPolicy": "noindex",
       "routeCompositionRequired": true,
@@ -235,7 +235,7 @@
       "copyContractRef": "copy:632f4db84aaa49c205771982bf4262a78fe894463f7f6e4ad687192900381199",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-08"
+      "lastModified": "2026-12-11"
     }
   ],
   "nav": [
@@ -759,10 +759,17 @@
       ]
     }
   ],
-  "footerNote": "An independent site run by its owner.",
+  "footerNote": "An independent music tool.",
+  "contactEmail": "hello@tunebpmkey.com",
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-92RLLQMPVP",
-    "clarity": "zq8cjazwql"
+    "clarity": "zq8cjazwql",
+    "cloudflare": "c51d5780ac6140c7b9b436b7c98ad107",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "tunebpmkey.com"
+    }
   },
   "freeFirstLaunch": {
     "reason": "no_domain",

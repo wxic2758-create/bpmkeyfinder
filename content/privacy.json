@@ -1,59 +1,29 @@
 {
-  "title": "Privacy and Data Use | Bpmkeyfinder",
-  "description": "See what stays on your device and what Bpmkeyfinder uses for site counts, subscriptions and exports.",
+  "title": "Privacy and Data Use | TuneBPMKey",
+  "description": "How TuneBPMKey processes audio locally and uses Google Analytics, Microsoft Clarity and contact form data.",
   "h1": "Privacy and Data Use",
-  "heroText": "This policy explains what Bpmkeyfinder handles when you analyze a file, subscribe or get in touch.",
+  "heroText": "This page describes the current analyzer, site analytics, browser storage and contact form.",
   "ctas": [],
   "sections": [
     {
       "id": "audio",
-      "title": "Files and worksets",
-      "body": "Source audio, file names, fingerprints and listening previews stay on your device. Temporary audio is released when you cancel, remove the file or leave the page.",
-      "items": [
-        {
-          "title": "Worksets",
-          "body": "Saved worksets stay on your device by default and can be deleted in the tool."
-        },
-        {
-          "title": "CSV export",
-          "body": "When you confirm an export, we send the selected tempo and key estimates and the row order. The server checks your subscription and discards those fields after generating your private download."
-        }
-      ]
+      "title": "Audio analysis",
+      "body": "The analyzer reads and decodes the file in your browser. Source audio and its file name are not sent to our server by the analyzer. Audio buffers are released when you choose another file or leave the page. The analyzer currently handles one file at a time and does not save a library."
     },
     {
-      "id": "counts",
-      "title": "Counts and storage",
-      "body": "We count page visits and actions in aggregate without visitor or session identifiers. We don't use analytics or advertising storage.",
-      "items": [
-        {
-          "title": "Sign-in",
-          "body": "Necessary session storage supports paid sign-in and checkout. Signing out ends your session."
-        },
-        {
-          "title": "Service logs",
-          "body": "Operational logs help diagnose errors and protect the service. We don't link them to usage counts."
-        }
-      ]
+      "id": "analytics",
+      "title": "Analytics and browser identifiers",
+      "body": "The production site loads Google Analytics 4 and Microsoft Clarity. They receive page views and interaction data and may use browser cookies or other identifiers. We use the analyzer events task_start, readable_file, task_complete and check_play; those events do not include audio content or file names. Cloudflare may also receive operational and performance requests. Browser privacy settings may affect these services."
     },
     {
-      "id": "accounts",
-      "title": "Accounts and payments",
-      "body": "We use your account email for sign-in, plan access and necessary account messages. The hosted payment provider handles card details; we keep payment references and subscription or refund status.",
-      "items": [
-        {
-          "title": "Account closure",
-          "body": "We clear account data and sessions after closure and keep required billing records separately for as long as the law requires."
-        },
-        {
-          "title": "Support and data requests",
-          "body": "Use the [contact form](/contact/) to ask for access, correction or deletion. We use the details you send to respond. See [plan and renewal terms](/pricing/) for billing questions."
-        }
-      ]
+      "id": "preferences",
+      "title": "Language preference",
+      "body": "If you choose a language on the analyzer, your browser stores that preference locally so it can be restored on your next visit. You can change it from the language menu or clear site storage in your browser."
     },
     {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "id": "contact",
+      "title": "Contact form",
+      "body": "If you send a message through the [contact form](/contact/), the site receives the name you provide, your reply email and your message so the operator can respond. Do not include audio files or sensitive information in the message. You can use the same form for privacy questions."
     }
   ],
   "schema": {
@@ -63,7 +33,7 @@
       {
         "@type": "ListItem",
         "position": 1,
-        "name": "Bpmkeyfinder",
+        "name": "TuneBPMKey",
         "item": "https://site.example/"
       },
       {

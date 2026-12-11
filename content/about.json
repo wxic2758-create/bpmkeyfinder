@@ -1,14 +1,14 @@
 {
-  "title": "About Bpmkeyfinder",
-  "description": "How Bpmkeyfinder estimates tempo and key, where the method can be uncertain, and who runs the site.",
-  "h1": "About Bpmkeyfinder",
-  "heroText": "Bpmkeyfinder is for people sorting unlabelled tracks and samples before a mix.",
+  "title": "About TuneBPMKey",
+  "description": "How TuneBPMKey estimates tempo and key, where the method can be uncertain, and who runs the site.",
+  "h1": "About TuneBPMKey",
+  "heroText": "TuneBPMKey is for people sorting unlabelled tracks and samples before a mix.",
   "ctas": [],
   "sections": [
     {
       "id": "method",
       "title": "How estimates are made",
-      "body": "The browser reads your recording on your device. Tempo comes from recurring changes in the sound; the key estimate comes from comparing the pitches heard across the file with major and minor patterns."
+      "body": "The browser reads a recording on your device. Tempo comes from repeating changes in the sound; musical key comes from comparing pitches in the analyzed passage with major and minor patterns."
     },
     {
       "id": "scope",
@@ -18,7 +18,7 @@
     {
       "id": "owner",
       "title": "Who runs this site",
-      "body": "Bpmkeyfinder is an independent site run by its owner. See the [privacy policy](/privacy/) or [write to the owner](/contact/)."
+      "body": "TuneBPMKey is an independent site run by its owner. See the [privacy policy](/privacy/) or [write to the owner](/contact/)."
     }
   ],
   "schema": {
@@ -28,7 +28,7 @@
       {
         "@type": "ListItem",
         "position": 1,
-        "name": "Bpmkeyfinder",
+        "name": "TuneBPMKey",
         "item": "https://site.example/"
       },
       {
