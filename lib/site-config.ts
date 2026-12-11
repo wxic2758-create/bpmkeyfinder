@@ -205,6 +205,8 @@ export type SiteConfig = {
   analyticsTags?: {
     ga4?: string | null;
     clarity?: string | null;
+    cloudflare?: string | null;
+    plausible?: { src: string; domain: string } | null;
   } | null;
 };
 

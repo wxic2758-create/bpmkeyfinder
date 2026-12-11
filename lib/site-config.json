@@ -760,9 +760,16 @@
     }
   ],
   "footerNote": "An independent music tool.",
+  "contactEmail": "hello@tunebpmkey.com",
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-92RLLQMPVP",
-    "clarity": "zq8cjazwql"
+    "clarity": "zq8cjazwql",
+    "cloudflare": "c51d5780ac6140c7b9b436b7c98ad107",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "tunebpmkey.com"
+    }
   },
   "freeFirstLaunch": {
     "reason": "no_domain",
