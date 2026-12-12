@@ -115,3 +115,17 @@ for (const tempo of [72,120,128]) {
 }
 assert.deepEqual(control([],'click',120,44100,4),[120,'Key unclear']);
 console.log('Sustained triads, sine, noise, pulse-only, weak beat and 4s controls passed.');
+const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+for (let tonic=0; tonic<12; tonic++) {
+  const root=60+tonic;
+  for (const third of [3,4]) {
+    const chord=[root,root+third,root+7];
+    assert.deepEqual(control(chord,'flat',120,22050,8),[0,names[tonic]+(third===4?' major':' minor')]);
+  }
+}
+for (const rate of [8000,22050,44100,48000]) {
+  assert.deepEqual(control([],'noise',120,rate,4),[0,'Key unclear']);
+  for (const tempo of [60,180])
+    assert.deepEqual(control([],'click',tempo,rate,4),[tempo,'Key unclear']);
+}
+console.log('24 unmetered triads and 4s noise / slow / fast pulses across four sample rates passed.');

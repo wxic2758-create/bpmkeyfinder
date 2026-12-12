@@ -104,6 +104,22 @@ async function run(browser,width,locale,mode) {
     const buttons=$('.pair-summary button');
     await buttons.first().scrollIntoViewIfNeeded();
     const y=await p.evaluate(()=>scrollY);
+    const checkContrast=async()=> {
+      const ratios=await buttons.evaluateAll(items=>items.map(button=>{
+        const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
+          const v=n/255;
+          return sum+[.2126,.7152,.0722][i]*(v<.04045?v/12.92:((v+.055)/1.055)**2.4);
+        },0);
+        const style=getComputedStyle(button);
+        const fg=luminance(style.color),bg=luminance(style.backgroundColor);
+        return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+      }));
+      assert.ok(ratios.every(r=>r>=4.5),'A/B contrast '+ratios);
+    };
+    for(const b of [buttons.first(),buttons.last()]) {
+      await b.hover();
+      await checkContrast();
+    }
     for (const i of [1,0,1]) {
       const button=buttons.nth(i);
       if(i===0) { await button.focus(); await p.keyboard.press('Enter'); }
@@ -112,6 +128,7 @@ async function run(browser,width,locale,mode) {
       assert.equal(await $('.trace span').count(),1);
       assert.equal(await p.evaluate(()=>scrollY),y);
       assert.match(await button.innerText(),/Ⅱ/);
+      await checkContrast();
     }
     await buttons.last().tap();
     assert.doesNotMatch(await buttons.last().innerText(),/Ⅱ/);

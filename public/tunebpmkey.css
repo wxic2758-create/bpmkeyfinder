@@ -148,10 +148,9 @@ main.home-page { gap:32px; padding-top:clamp(32px,4vw,56px); }
 .pair-summary { display:none; }
 @media (max-width:780px) {
   .pair-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1 0 100%; gap:8px; }
-  .pair-summary button { display:grid; gap:2px; color:white; font-size:.84rem; padding:.45rem; border-color:#60667c; background:#272e48; }
-  .pair-summary button:last-child { color:#ccf770; }
-  .pair-summary button:focus-visible { outline-color:white; }
-
+  .studio .pair-summary button:not(:disabled) { display:grid; gap:2px; color:white; font-size:.84rem; padding:.45rem; border-color:#60667c; background:#272e48; }
+  .studio .pair-summary button:last-child:not(:disabled) { color:#ccf770; }
+  .studio .pair-summary button:focus-visible { outline-color:white; }
 }
 .difference { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; }
 .studio button:focus-visible { transition:none; }
