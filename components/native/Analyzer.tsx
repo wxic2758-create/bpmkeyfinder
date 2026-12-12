@@ -11,6 +11,7 @@ import {
   Copy,
   FileAudio2,
   FolderOpen,
+  ListMusic,
   LoaderCircle,
   Music2,
   Pause,
@@ -27,12 +28,14 @@ import { useHomeLocale, interpolate, type HomeStringKey } from '../../lib/home-i
 import { analyze, type AudioInfo, type Input } from '../../lib/read-audio';
 import {
   auditionCost,
+  pairTitle,
   camelot,
   compatible,
   csv,
   demos,
   download,
   keyName,
+  joinBeats,
   num,
   sleeves,
   token,
@@ -49,6 +52,7 @@ import Player, { clock } from './Player';
 import QuickPair from './QuickPair';
 import FilePrompt from './FilePrompt';
 import KeyCheck from './KeyCheck';
+import { ContinueMix, MelodyButton, openCard } from './Relay';
 
 export type Row = Input & { id: number; result?: AudioInfo; message?: HomeStringKey; alternate?: boolean };
 const limit = 12;
@@ -186,14 +190,37 @@ function Samples({ pick }: { pick: (n: number) => void }) {
     </section>
   );
 }
-function Comparison({ base, pick }: { base: Print; pick: Print }) {
+function TempoGap({ base, pick, inline = false }: { base: Print; pick: Print; inline?: boolean }) {
   const { t, locale } = useHomeLocale();
-  const { relation, count, change } = transition(base, pick);
+  const { relation, count, change, gap, normalized } = transition(base, pick);
+  if (inline && count === 1) return null;
   const pct = new Intl.NumberFormat(locale, {
     style: 'percent',
     signDisplay: 'exceptZero',
     maximumFractionDigits: 1,
   }).format(change / 100);
+  return (
+    <p className={'tempo-gap' + (inline ? ' inline-tempo' : '')} aria-live={inline ? 'off' : 'polite'}>
+      {inline && (
+        <bdi dir="ltr">
+          B · {num(locale, pick.bpm)} {count === 2 ? '× 2' : '÷ 2'} = {num(locale, normalized)} BPM ·{' '}
+        </bdi>
+      )}
+      <span>
+        {t.beatGap} <bdi dir="ltr">{num(locale, gap, true)} BPM</bdi>
+      </span>
+      {' · '}
+      {Math.abs(change) > 8 || relation === 'contrast'
+        ? t.cut
+        : Math.abs(change) < 0.05
+          ? t.aligned
+          : interpolate(t.adjust, { percent: pct })}
+    </p>
+  );
+}
+function Comparison({ base, pick }: { base: Print; pick: Print }) {
+  const { t, locale } = useHomeLocale();
+  const { relation, count, normalized } = transition(base, pick);
   return (
     <div className="comparison">
       <div className="bar">
@@ -205,16 +232,10 @@ function Comparison({ base, pick }: { base: Print; pick: Print }) {
         </strong>
         <bdi dir="ltr">
           {num(locale, base.bpm)} · {base.code} → {num(locale, pick.bpm)}
-          {count === 2 ? ' ×2' : count === 0.5 ? ' ×½' : ''} · {pick.code}
+          {count !== 1 && (count === 2 ? ' ×2' : ' ×½') + ' = ' + num(locale, normalized)} · {pick.code}
         </bdi>
       </div>
-      <p>
-        {Math.abs(change) > 8 || relation === 'contrast'
-          ? t.cut
-          : Math.abs(change) < 0.05
-            ? t.aligned
-            : interpolate(t.adjust, { percent: pct })}
-      </p>
+      <TempoGap base={base} pick={pick} />
     </div>
   );
 }
@@ -227,9 +248,11 @@ function Result({
   mixFrom,
   slot,
   remove,
+  resetReply,
 }: {
   slot?: 'A' | 'B';
   remove?: () => void;
+  resetReply?: () => void;
   mixFrom?: number;
   row: Row;
   rows: Row[];
@@ -254,6 +277,14 @@ function Result({
   const other = slot === 'A' ? null : (reference ?? (from ? printOf(from) : null));
   const bpm = row.alternate ? r.alternateBpm : r.bpm;
   const isSaved = p && saved.includes(token(p));
+  const source = row.file ? 'upload' : 'sample';
+  const entry = slot ? 'deck_' + slot.toLowerCase() : invited ? 'reply' : reference ? 'saved_next' : 'studio';
+  const connected = !!(p && reference);
+  const answering = connected && invited;
+  function showCard() {
+    openCard(source, entry, connected, answering);
+    setSharing(true);
+  }
   useEffect(() => {
     setCopy(null);
   }, [locale, bpm]);
@@ -275,6 +306,33 @@ function Result({
   }
   return (
     <div className="result-layout">
+      {p && reference && (
+        <section className="reply-panel" aria-label={t.duet} data-clarity-mask="true">
+          <div className="reply-summary">
+            <div className="reply-covers" aria-hidden="true">
+              {[reference.art, p.art].map((art, i) => (
+                <img key={i} width="56" height="56" src={'/records/' + sleeves[art] + '-sm.webp'} alt="" />
+              ))}
+            </div>
+            <div>
+              <h2>{pairTitle(reference, p, t)}</h2>
+              <bdi dir="ltr">
+                {num(locale, reference.bpm)} · {reference.code} → {num(locale, p.bpm)} · {p.code}
+              </bdi>
+            </div>
+          </div>
+          <div className="reply-actions">
+            <button className="primary reply-cta" onClick={showCard}>
+              <Share2 />
+              {answering ? t.answer : t.sharePair}
+            </button>
+            <button className="text-btn" onClick={resetReply} disabled={busy}>
+              {t.reset}
+            </button>
+          </div>
+          <Motif print={joinBeats(reference, p)} entry="result" />
+        </section>
+      )}
       <div className="result-head bar">
         <div>
           {slot ? (
@@ -320,14 +378,16 @@ function Result({
               type="button"
               className="result-key check-key"
               aria-haspopup="dialog"
-              aria-label={key + ' · ' + t.checkKey}
               title={t.checkKey}
               onClick={() => checkKey(true)}
             >
               <strong>
                 <bdi>{key}</bdi>
               </strong>
-              <Music2 />
+              <small>
+                <Music2 />
+                {t.hearChord}
+              </small>
             </button>
           ) : (
             <strong>{t.keyUnclear}</strong>
@@ -387,17 +447,12 @@ function Result({
         alternate={!!row.alternate}
         setAlternate={onAlt}
       />
+      {slot === 'B' && other && p && <TempoGap base={other} pick={p} inline />}
       <div className="actions result-actions">
-        {p && (
-          <button
-            className="primary"
-            onClick={() => {
-              setSharing(true);
-              trackEvent(invited ? 'invite_reply' : 'card_open', { source: row.file ? 'upload' : 'sample' });
-            }}
-          >
+        {p && !connected && (
+          <button className="primary" onClick={showCard}>
             <Share2 />
-            {invited ? t.answer : t.share}
+            {slot && rows.length > 1 ? interpolate(t.shareOnly, { slot }) : t.share}
           </button>
         )}
         <button onClick={copyResult}>
@@ -438,9 +493,11 @@ function Result({
       {p && sharing && (
         <Postcard
           print={p}
-          from={other}
-          reply={invited}
-          paired={slot === 'B'}
+          from={slot ? null : other}
+          source={source}
+          entry={entry}
+          paired={connected}
+          reply={answering}
           onClose={() => setSharing(false)}
         />
       )}
@@ -460,7 +517,7 @@ function Result({
 
 export default function Analyzer() {
   const { t, locale, currentPath, openView } = useHomeLocale();
-  const { reference, setReference, invited } = useLibrary();
+  const { reference, setReference, invited, setCandidate } = useLibrary();
   const [rows, setRows] = useState<Row[]>([]),
     [active, select] = useState(0);
   const [mixFrom, setMixFrom] = useState<number>();
@@ -471,6 +528,8 @@ export default function Analyzer() {
   const [error, notify] = useState<HomeStringKey | null>(null);
   const input = useRef<HTMLInputElement>(null),
     counter = useRef(0);
+  const replacing = useRef<number | null>(null);
+  const queue = useRef<HTMLDivElement>(null);
   const cancel = useRef<AbortController | null>(null);
   const deck = useRef<HTMLElement>(null);
   const row = rows.find((item) => item.id === active) ?? rows[0];
@@ -493,10 +552,24 @@ export default function Analyzer() {
           ? 'running'
           : 'error';
   useEffect(() => () => cancel.current?.abort(), []);
+  useEffect(() => {
+    const picker = input.current!;
+    const reset = () => {
+      replacing.current = null;
+      picker.multiple = true;
+    };
+    picker.addEventListener('cancel', reset);
+    return () => picker.removeEventListener('cancel', reset);
+  }, []);
   function reveal() {
     requestAnimationFrame(() => {
       const el = deck.current;
-      if (el && (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().top > innerHeight * 0.3))
+      if (
+        el &&
+        (reference ||
+          el.getBoundingClientRect().top < 0 ||
+          el.getBoundingClientRect().top > innerHeight * 0.3)
+      )
         el.scrollIntoView({ block: 'start' });
     });
   }
@@ -531,7 +604,11 @@ export default function Analyzer() {
         if (control.signal.aborted) return;
         update(item.id, { message: undefined, result });
         if (invited && result.bpm && camelot(result.key))
-          trackEvent('invite_match', { source: item.file ? 'upload' : 'sample' });
+          trackEvent('invite_match', {
+            source: item.file ? 'upload' : 'sample',
+            entry: 'analysis',
+            pair: !!reference?.previous,
+          });
       } catch (e) {
         if (control.signal.aborted) return;
         const key = (e as Error)?.message;
@@ -543,9 +620,10 @@ export default function Analyzer() {
     running(false);
     cancel.current = null;
   }
-  function add(files: Input[]) {
+  function add(files: Input[], replaceId: number | null = null) {
     if (!files.length) return;
-    const keep = rows.filter((r) => r.result);
+    const at = rows.findIndex((item) => item.id === replaceId);
+    const keep = at >= 0 ? rows.filter((r) => r.id !== replaceId) : rows.filter((r) => r.result);
     if (keep.length + files.length > limit) {
       notify('errorMultiple');
       reveal();
@@ -559,18 +637,27 @@ export default function Analyzer() {
       trackEvent('studio_open', { source: 'batch' });
     }
     setMixFrom(selected ? row.id : undefined);
-    setRows([...keep, ...fresh]);
+    const updated = [...keep];
+    updated.splice(at >= 0 ? at : keep.length, 0, ...fresh);
+    setRows(updated);
     select(currentPath === '/' && fresh.length === 2 ? fresh[1].id : fresh[0].id);
     void run(fresh);
     reveal();
   }
-  function pick(list: FileList) {
+  function chooseFile(replace?: Row) {
+    if (!input.current) return;
+    replacing.current = replace?.id ?? null;
+    input.current.multiple = !replace;
+    input.current.click();
+  }
+  function pick(list: FileList, id: number | null = null) {
     add(
       Array.from(list, (file, i) => ({
         file,
         name: file.name,
         art: ((reference ? reference.art + 1 : 0) + rows.length + i) % sleeves.length,
       })),
+      id,
     );
   }
   function sample(n: number) {
@@ -618,6 +705,57 @@ export default function Analyzer() {
   const quick = currentPath === '/' && !reference;
   const first = rows[0] && printOf(rows[0]);
   const second = rows[1] && printOf(rows[1]);
+  const candidate =
+    reference && selected
+      ? joinBeats(reference, selected)
+      : first && second && (quick || rows.length === 2)
+        ? joinBeats(first, second)
+        : (selected ?? first ?? reference);
+  const currentToken = candidate ? token(candidate) : '';
+  useEffect(() => {
+    setCandidate(currentToken);
+  }, [setCandidate, currentToken]);
+  const replaceFile = state === 'error' && !!row?.file && row.message !== 'errorMeasure';
+  const failedFiles = rows.filter(
+    (item) => item.message?.startsWith('error') && item.file && item.message !== 'errorMeasure',
+  ).length;
+  const compact = !!reference && state === 'success' && !!selected && !busy;
+  const controls = (
+    <div className="bar deck-controls">
+      <button className="choose" disabled={rows.length >= limit || busy} onClick={() => chooseFile()}>
+        <Plus />
+        {t.add}
+      </button>
+      {rows.length > 1 && (
+        <button
+          className="jump-queue"
+          onClick={() => {
+            queue.current?.focus({ preventScroll: true });
+            queue.current?.scrollIntoView({ block: 'start' });
+          }}
+        >
+          <ListMusic />
+          {t.batch} · {num(locale, rows.length)}
+        </button>
+      )}
+      {!!done.length && (
+        <button onClick={exportList}>
+          <ArrowDownToLine />
+          {t.exportCsv}
+        </button>
+      )}
+      {busy ? (
+        <button onClick={stop}>{t.cancel}</button>
+      ) : (
+        (!compact || rows.length > 1) && (
+          <button className="text-btn" onClick={clear}>
+            <X />
+            {rows.length === 1 ? t.reset : t.clear}
+          </button>
+        )
+      )}
+    </div>
+  );
   return (
     <>
       <div className={quick ? 'quick-workbench' : 'workbench'} id="tool">
@@ -647,7 +785,9 @@ export default function Analyzer() {
             hidden
             accept=".mp3,.wav,.flac,.m4a,audio/mpeg,audio/wav,audio/flac,audio/mp4"
             onChange={(e) => {
-              if (e.target.files) pick(e.target.files);
+              if (e.target.files) pick(e.target.files, replacing.current);
+              replacing.current = null;
+              e.target.multiple = true;
               e.target.value = '';
             }}
             aria-label={t.chooseFile}
@@ -658,7 +798,8 @@ export default function Analyzer() {
               <QuickPair
                 rows={rows}
                 busy={busy}
-                pick={() => input.current?.click()}
+                pick={() => chooseFile()}
+                replace={chooseFile}
                 sample={(pair) => {
                   if (pair) {
                     add(demos.slice(0, 2).map((d) => ({ name: d.title, art: d.art })));
@@ -700,7 +841,10 @@ export default function Analyzer() {
           ) : (
             <>
               {reference && (
-                <div className="bar reference" data-clarity-mask="true">
+                <div
+                  className={'bar reference' + (invited ? ' invited' : '') + (compact ? ' answered' : '')}
+                  data-clarity-mask="true"
+                >
                   <img
                     width="56"
                     height="56"
@@ -720,13 +864,16 @@ export default function Analyzer() {
                       </bdi>
                     </strong>
                   </div>
-                  <Motif print={reference} />
+                  <Motif print={reference} entry={invited ? 'reference' : 'saved'} compact={compact} />
                   {!invited && (
                     <button
                       className="icon"
                       title={t.share}
                       aria-label={t.share}
-                      onClick={() => setShowReferenceCard(true)}
+                      onClick={() => {
+                        openCard('saved', 'reference', !!reference.previous);
+                        setShowReferenceCard(true);
+                      }}
                     >
                       <Share2 />
                     </button>
@@ -740,59 +887,49 @@ export default function Analyzer() {
                 <Postcard
                   print={reference}
                   from={reference.previous ?? null}
+                  source="saved"
+                  entry="reference"
                   reply={false}
                   onClose={() => setShowReferenceCard(false)}
                 />
               )}
               {!rows.length ? (
                 <div
-                  className="drop-pad"
+                  className={reference ? 'drop-pad reply-pad' : 'drop-pad'}
                   onClick={(e) => {
-                    if (!(e.target as Element).closest('button')) input.current?.click();
+                    if (!(e.target as Element).closest('button,dialog,label,input')) chooseFile();
                   }}
                 >
-                  <Vinyl />
+                  {!reference && <Vinyl />}
                   <FilePrompt invite={!!reference} />
+                  {reference && (
+                    <div className="reply-options">
+                      <MelodyButton base={reference} />
+                      <button data-tool-sample="check-track" onClick={() => sample(replyDemo ?? 0)}>
+                        <Play size={16} />
+                        {t.replySample}
+                      </button>
+                    </div>
+                  )}
                   <div className="actions hero-actions">
                     <button
                       className="primary choose"
                       data-tool-run="check-track"
-                      onClick={() => input.current?.click()}
+                      onClick={() => chooseFile()}
                     >
                       <FolderOpen />
                       {t.chooseFile}
                     </button>
-                    <button data-tool-sample="check-track" onClick={() => sample(replyDemo ?? 0)}>
-                      <Play fill="currentColor" size={16} />
-                      {t.sample}
-                    </button>
+                    {!reference && (
+                      <button data-tool-sample="check-track" onClick={() => sample(0)}>
+                        <Play fill="currentColor" size={16} />
+                        {t.singleDemo}
+                      </button>
+                    )}
                   </div>
                 </div>
-              ) : (
-                <div className="bar deck-controls">
-                  <button
-                    className="choose"
-                    disabled={rows.length >= limit || busy}
-                    onClick={() => input.current?.click()}
-                  >
-                    <Plus />
-                    {t.add}
-                  </button>
-                  {!!done.length && (
-                    <button onClick={exportList}>
-                      <ArrowDownToLine />
-                      {t.exportCsv}
-                    </button>
-                  )}
-                  {busy ? (
-                    <button onClick={stop}>{t.cancel}</button>
-                  ) : (
-                    <button className="text-btn" onClick={clear}>
-                      <X />
-                      {rows.length === 1 ? t.reset : t.clear}
-                    </button>
-                  )}
-                </div>
+              ) : compact ? null : (
+                controls
               )}
               {error && (
                 <p className="problem" role="alert">
@@ -826,6 +963,7 @@ export default function Analyzer() {
                         busy={busy}
                         retry={(n) => void run([row], n)}
                         mixFrom={mixFrom}
+                        resetReply={() => (rows.length === 1 ? clear() : chooseFile(row))}
                         onAlt={(v) => update(row.id, { alternate: v })}
                       />
                     ) : (
@@ -846,12 +984,14 @@ export default function Analyzer() {
                             className="primary"
                             data-tool-run="check-track"
                             onClick={() =>
-                              void run(
-                                state === 'ready' ? rows.filter((r) => r.message === 'pending') : [row],
-                              )
+                              replaceFile
+                                ? chooseFile(row)
+                                : void run(
+                                    state === 'ready' ? rows.filter((r) => r.message === 'pending') : [row],
+                                  )
                             }
                           >
-                            {t.reanalyze}
+                            {replaceFile ? t.swapFile : t.reanalyze}
                           </button>
                         )}
                       </div>
@@ -872,11 +1012,23 @@ export default function Analyzer() {
                         <ArrowUpRight />
                       </button>
                     )}
+                    {compact && (
+                      <details className="track-options">
+                        <summary>{t.manageTracks}</summary>
+                        {controls}
+                      </details>
+                    )}
                     {rows.length > 1 && (
-                      <div className="tracklist">
+                      <div className="tracklist" ref={queue} tabIndex={-1}>
                         <div className="bar queue-heading">
                           <h3>
                             {t.batch} · {num(locale, done.length)}/{num(locale, rows.length)}
+                            {failedFiles > 0 && (
+                              <small>
+                                {' '}
+                                · {t.toReplace} {num(locale, failedFiles)}
+                              </small>
+                            )}
                           </h3>
                           <label>
                             {t.sortBy}
@@ -957,6 +1109,7 @@ export default function Analyzer() {
           )}
         </section>
         {!quick && row?.result && <p className="disclaimer">{t.estimateNote}</p>}
+        {!rows.length && !reference && <ContinueMix />}
       </div>
       {!quick && <Samples pick={sample} />}
     </>

@@ -215,7 +215,7 @@ const cases = [
   await receiver.locator('.album-info').nth(1).click();
   await receiver.getByText('Compatible keys').waitFor();
   assert.match(await receiver.locator('.comparison').innerText(), /\+3\.4%/);
-  await receiver.getByText('Send your pick').click();
+  await receiver.getByText('Make a reply card').click();
   await receiver.locator('.postcard>img').waitFor();
   await receiver.getByText('Our two-track mix').waitFor();
   const duetImage = receiver.waitForEvent('download');
@@ -244,7 +244,7 @@ const cases = [
   await third.locator('.reference').getByText('Our two-track mix').waitFor();
   assert.ok(await third.evaluate(() => document.body.scrollWidth <= innerWidth));
   await third.locator('.album-info').first().click();
-  await third.getByText('Send your pick').click();
+  await third.getByText('Make a reply card').click();
   const poster = third.locator('.postcard>img');
   await poster.waitFor();
   assert.match(await poster.getAttribute('alt'), /^116 BPM .*→ 120 BPM/);

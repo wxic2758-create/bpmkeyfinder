@@ -57,6 +57,25 @@ const base = process.env.TUNEBPMKEY_TEST_URL || 'http://127.0.0.1:3000';
       await page.keyboard.press('Escape');
     }
     if (url === '/') {
+      await page.evaluate(() =>
+        Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+      );
+      await page.locator('.continue-mix .melody-reply').click();
+      await page.locator('.postcard>img').waitFor();
+      await check('daily melody');
+      await page.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async () => {} },
+        }),
+      );
+      await page.locator('.card-actions .primary').click();
+      await page.locator('.return-prompt').waitFor();
+      await check('after copy');
+      await page.keyboard.press('Escape');
+      await page.locator('.library-btn').click();
+      await check('library');
+      await page.keyboard.press('Escape');
       await page.locator('.preview-pair').click();
       await page.locator('[data-deck=B][data-state=success]').waitFor();
       await check('home pair');
@@ -66,6 +85,10 @@ const base = process.env.TUNEBPMKEY_TEST_URL || 'http://127.0.0.1:3000';
       await page.keyboard.press('Escape');
       await page.locator('[data-deck=B] .result-actions .primary').click();
       await page.locator('.postcard>img').waitFor();
+      await check('home B');
+      await page.keyboard.press('Escape');
+      await page.locator('.share-pair').click();
+      await page.locator('.postcard>img').waitFor();
       await check('home duet');
       await page.keyboard.press('Escape');
     }
@@ -73,7 +96,11 @@ const base = process.env.TUNEBPMKEY_TEST_URL || 'http://127.0.0.1:3000';
       await page.locator('[data-tool-sample]').click();
       await page.locator('[data-state=success]').waitFor();
       await check('analysis ' + url);
-      await page.locator('.result-actions .primary').click();
+      if (url.includes('/ar/')) {
+        await page.locator('.track-options summary').click();
+        await check('track management');
+      }
+      await page.locator(url.includes('/ar/') ? '.reply-cta' : '.result-actions .primary').click();
       await page.locator('.postcard>img').waitFor();
       await check('share ' + url);
       await page.keyboard.press('Escape');

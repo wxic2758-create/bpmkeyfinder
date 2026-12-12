@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 
 const dist = process.argv[2] || 'dist';
 const read = (path) => readFileSync(join(dist, path), 'utf8');
@@ -19,6 +20,7 @@ const preview = /^Disallow:\s*\/$/im.test(robots);
 const brief = read('llms.txt');
 const full = read('llms-full.txt');
 const expected = new Set();
+const previews = new Set();
 const languagePath = (code, path) => (code === 'en' ? path : '/' + code + path);
 
 function decode(text) {
@@ -90,11 +92,11 @@ for (const code of languages) {
       key === 'home'
         ? t.metaTitle
         : key === 'studio'
-          ? t.studioTitle + ' | TuneBPMKey'
+          ? t.studioMeta + ' | TuneBPMKey'
           : key === 'tap-tempo'
-            ? t.tapTitle + ' | TuneBPMKey'
+            ? t.tapMeta + ' | TuneBPMKey'
             : key === 'camelot-wheel'
-              ? t.wheelTitle + ' | TuneBPMKey'
+              ? t.wheelMeta + ' | TuneBPMKey'
               : copy[key + '.title'];
     const h1 =
       key === 'home'
@@ -111,7 +113,30 @@ for (const code of languages) {
     assert.equal(decode(one([...head.matchAll(/<title>(.*?)<\/title>/gi)], path + ' title')[1]), title);
     assert.equal(meta('og:title'), title);
     assert.equal(meta('og:url'), url);
-    assert.equal(meta('og:image'), origin + '/records/social.jpg');
+    const image = '/records/share/' + code + '/' + (route.index ? key : 'home') + '.jpg';
+    assert.equal(meta('og:image'), origin + image, path);
+    assert.equal(meta('og:image:alt'), title, path);
+    assert.equal(meta('twitter:image:alt'), title, path);
+    assert.equal(meta('twitter:title'), title, path);
+    if (!previews.has(image)) {
+      const jpg = await sharp(join(dist, image)).metadata();
+      assert.equal(jpg.format, 'jpeg', path);
+      assert.deepEqual([jpg.width, jpg.height], [1200, 630], path);
+      assert.deepEqual([+meta('og:image:width'), +meta('og:image:height')], [jpg.width, jpg.height], path);
+      previews.add(image);
+    }
+    const background = links.filter(
+      ({ rel, href }) => rel === 'preload' && href?.startsWith('/records/valley-'),
+    );
+    const scenic = ['studio', 'tap-tempo', 'camelot-wheel'].includes(key);
+    assert.equal(background.length, scenic ? 3 : 0, path + ' scenery');
+    if (scenic) {
+      assert.ok(
+        background.every((link) => link.as === 'image' && link.fetchpriority === 'high' && link.media),
+        path,
+      );
+      assert.equal(new Set(background.map((link) => link.href)).size, 3, path);
+    }
     assert.equal(meta('twitter:image'), meta('og:image'));
     assert.equal(meta('description'), meta('og:description'));
     assert.equal(meta('robots').includes('noindex'), preview || !route.index, path + ' robots');
@@ -163,7 +188,7 @@ for (const code of languages) {
       }
     }
     if (key === 'home' || key === 'studio') {
-      for (const hint of [t.fileRules, t.fileDuration])
+      for (const hint of [t.fileRules, t.fileDuration, t.tempoExampleQ, t.tempoExampleA])
         assert.ok(visible.includes(hint), path + ' missing ' + hint);
     }
     if (key === 'studio') {
@@ -181,7 +206,8 @@ for (const code of languages) {
         graph.filter((node) => node['@type'] === 'FAQPage'),
         path + ' FAQPage',
       );
-      assert.equal(faq.mainEntity.length, 6);
+      assert.equal(faq.mainEntity.length, 7);
+      if (code === 'en') assert.ok(full.includes(t.tempoExampleA), 'llms-full.txt tempo example');
       for (const item of faq.mainEntity) {
         assert.ok(visible.includes(item.name), path + ' missing visible question ' + item.name);
         assert.ok(visible.includes(item.acceptedAnswer.text), path + ' missing visible answer ' + item.name);
@@ -189,6 +215,7 @@ for (const code of languages) {
     }
   }
 }
+assert.equal(previews.size, expected.size, 'all discoverable routes have a localized preview');
 assert.deepEqual(urls, expected, 'sitemap must list every and only indexable variant');
 assert.equal([...xml.matchAll(/<xhtml:link\b/g)].length, expected.size * (languages.length + 1));
 console.log(

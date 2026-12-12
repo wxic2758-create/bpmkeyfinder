@@ -1,10 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bookmark, Download, Link, Send, Check } from 'lucide-react';
-import { type Print, keyName, token, trackEvent, wheel, sleeves, num, download } from '../../lib/music';
+import { Bookmark, Download, Link, Send, Check, MessageCircle, Play, Square } from 'lucide-react';
+import {
+  type CardSource,
+  type Print,
+  cardLine,
+  pairTitle,
+  joinBeats,
+  melodyReply,
+  keyName,
+  token,
+  trackEvent,
+  wheel,
+  sleeves,
+  num,
+  download,
+} from '../../lib/music';
 import { useHomeLocale, type HomeStrings } from '../../lib/home-i18n';
-import Motif from './Motif';
+import Motif, { useMotifPlayback } from './Motif';
 import { Dialog, useLibrary } from './SiteShell';
 
 function label(p: Print, t: HomeStrings) {
@@ -48,7 +62,7 @@ async function paint(p: Print, url: string, t: HomeStrings, locale: string) {
   ctx.font = 'bold 42px "DM Sans Variable", sans-serif';
   ctx.fillText('TuneBPMKey', 54, 83);
   ctx.textAlign = 'right';
-  ctx.fillText(p.previous ? t.duet : p.code, 1024, 83, 612);
+  ctx.fillText(p.previous ? pairTitle(p.previous, p, t) : p.code, 1024, 83, 612);
   ctx.textAlign = 'left';
   // Keep artwork undistorted across portrait diptychs and landscape singles.
   function crop(image: HTMLImageElement, x: number, width: number, height: number) {
@@ -125,22 +139,43 @@ async function paint(p: Print, url: string, t: HomeStrings, locale: string) {
   );
 }
 
-type Props = { print: Print; from: Print | null; reply: boolean; onClose: () => void; paired?: boolean };
-export default function Postcard({ print, from, reply, onClose, paired }: Props) {
+type Props = {
+  print: Print;
+  from: Print | null;
+  reply: boolean;
+  onClose: () => void;
+  paired?: boolean;
+  compose?: boolean;
+  source: CardSource;
+  entry: string;
+};
+
+export default function Postcard({ print, from, reply, onClose, paired, compose, source, entry }: Props) {
   const { t, locale, href } = useHomeLocale();
   const { saved, toggle, unavailable } = useLibrary();
+  const mood = useMotifPlayback();
+  const [actedOn, setActedOn] = useState('');
   const [include, setInclude] = useState(reply || !!print.previous || !!paired);
   const [art, choose] = useState(print.art);
   const [png, setPng] = useState<{ blob: Blob; url: string; forLink: string } | null>(null);
   const [failed, fail] = useState(false);
-  const [status, setStatus] = useState<'copied' | 'errorCopy' | null>(null);
-  const previous = from && include ? { bpm: from.bpm, code: from.code, art: from.art } : undefined;
-  const picked = { ...print, art, previous };
+  const [copied, setCopied] = useState<{ url: string; caption: boolean } | null>(null);
+  const [manual, setManual] = useState<{ url: string; value: string } | null>(null);
+  const { bpm, code } = compose && from ? melodyReply(from, art) : print;
+  const bare = { bpm, code, art };
+  const picked: Print = from && include ? joinBeats(from, bare) : bare;
+  const { previous } = picked;
   const pair = !!previous;
   const isSaved = saved.includes(token(picked));
-  const question = pair ? t.duetQuestion : t.challenge;
+  const question = cardLine(picked, t);
   const url = location.origin + href('/studio/') + '#mix=' + token(picked);
-  // A freshly chosen cover must never be paired with the last rendered QR.
+  const native = typeof navigator.share === 'function';
+  const titles = [t.warm, t.moon, t.fresh];
+  const idea = compose ? titles[art] + ' · ' : '';
+  const pulse = num(locale, picked.bpm) + ' BPM · ' + picked.code;
+  const invitation = idea + pulse + '\n' + question + '\n' + t.replyInvite;
+  const message = invitation + '\n' + url;
+  // Never share a stale image or stale confirmation while a new cover renders.
   const ready = png?.forLink === url ? png : null;
   const alt = (p: Print) => num(locale, p.bpm) + ' BPM · ' + label(p, t) + ' · ' + p.code;
   useEffect(() => {
@@ -148,7 +183,9 @@ export default function Postcard({ print, from, reply, onClose, paired }: Props)
       src = '';
     setPng(null);
     fail(false);
-    setStatus(null);
+    setCopied(null);
+    setManual(null);
+    setActedOn('');
     paint(picked, url, t, locale)
       .then((blob) => {
         if (!stale) {
@@ -164,32 +201,51 @@ export default function Postcard({ print, from, reply, onClose, paired }: Props)
       if (src) URL.revokeObjectURL(src);
     };
   }, [url, locale, t]);
-  function event(action: string) {
-    trackEvent(action, { pair, reply });
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(null), 2500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  function event(action: string, fields: Record<string, string | boolean> = {}) {
+    trackEvent(action, { pair, reply, entry, source, ...fields });
   }
-  async function copy() {
+  async function copy(caption: boolean) {
+    const value = caption ? message : url;
     try {
-      await navigator.clipboard.writeText(url);
-      setStatus('copied');
-      event('invite_copy');
+      await navigator.clipboard.writeText(value);
+      setCopied({ url, caption });
+      setManual(null);
+      setActedOn(url);
+      event('invite_copy', { caption });
     } catch {
-      setStatus('errorCopy');
+      setManual({ url, value });
+      event('invite_copy_fallback', { caption });
     }
   }
   async function send() {
     try {
-      const files = ready ? [new File([ready.blob], 'TuneBPMKey.png', { type: ready.blob.type })] : undefined;
-      const data: ShareData = { title: 'TuneBPMKey', text: question, url };
-      if (files && navigator.canShare?.({ ...data, files })) data.files = files;
+      const data: ShareData = { title: 'TuneBPMKey', text: invitation, url };
+      if (ready && navigator.canShare) {
+        const files = [new File([ready.blob], 'TuneBPMKey.png', { type: ready.blob.type })];
+        if (navigator.canShare({ ...data, files })) data.files = files;
+      }
+      window.dispatchEvent(new Event('stop-motif'));
       await navigator.share(data);
-      event('invite_shared');
+      setManual(null);
+      setActedOn(url);
+      event('invite_shared', { image: !!data.files });
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') void copy();
+      // A cancelled share must not touch the clipboard or count as a send.
+      if ((e as Error)?.name !== 'AbortError') {
+        setManual({ url, value: message });
+        event('invite_share_fallback');
+      }
     }
   }
+  const showCopied = (caption: boolean) => copied?.url === url && copied.caption === caption;
   return (
-    <Dialog title={pair ? t.duet : t.share} onClose={onClose}>
-      <div className="postcard">
+    <Dialog title={pair ? (compose && !reply ? t.makeCard : t.duet) : t.share} onClose={onClose}>
+      <div className={'postcard' + (compose ? ' composing' : '')}>
         {ready ? (
           <img
             src={ready.url}
@@ -200,19 +256,39 @@ export default function Postcard({ print, from, reply, onClose, paired }: Props)
         ) : (
           <div className="card-loading" aria-busy />
         )}
+        {compose && <p className="melody-lead">{t.replyLead}</p>}
         <div className="actions swatches" role="group" aria-label={t.style}>
           {sleeves.map((src, i) => (
             <button
               key={src}
               aria-pressed={i === art}
-              aria-label={t.style + ' ' + num(locale, i + 1)}
-              onClick={() => choose(i)}
+              aria-label={
+                compose ? titles[i] + ' · ' + (art === i && mood.active ? t.pause : t.play) : titles[i]
+              }
+              onClick={() => {
+                if (compose && from) {
+                  const { bpm, code, art } = melodyReply(from, i);
+                  void mood.play({ bpm, code, art }, 'mood');
+                }
+                choose(i);
+                event('card_style', { compose: !!compose });
+              }}
             >
-              <img alt="" src={'/records/' + src + '.webp'} />
-              {art === i && <Check />}
+              <img alt="" src={'/records/' + src + '-sm.webp'} />
+              {compose ? (
+                art === i && mood.active ? (
+                  <Square fill="currentColor" />
+                ) : (
+                  <Play fill="currentColor" />
+                )
+              ) : (
+                art === i && <Check />
+              )}
+              {compose && <span>{titles[i]}</span>}
             </button>
           ))}
         </div>
+        {mood.failed && <p role="alert">{t.errorPlayback}</p>}
         {from && (
           <label className="include-track">
             <input type="checkbox" checked={include} onChange={(e) => setInclude(e.target.checked)} />
@@ -220,46 +296,73 @@ export default function Postcard({ print, from, reply, onClose, paired }: Props)
           </label>
         )}
         <div className="actions card-preview">
-          <Motif print={picked} />
+          <Motif print={picked} entry="editor" />
           <button
             className="icon"
-            aria-label={isSaved ? t.saved : t.save}
-            title={isSaved ? t.saved : t.save}
+            aria-label={isSaved ? t.saved : t.saveCard}
+            title={isSaved ? t.saved : t.saveCard}
             aria-pressed={isSaved}
-            onClick={() => toggle(picked)}
+            onClick={() => toggle(picked, 'editor')}
           >
             <Bookmark fill={isSaved ? 'currentColor' : 'none'} />
+            {isSaved ? t.saved : t.saveCard}
           </button>
         </div>
         {unavailable && <p role="alert">{t.saveFail}</p>}
         <p className="muted">{t.shareHint}</p>
-        <div className="actions">
-          <button className="primary" onClick={copy}>
-            {status === 'copied' ? <Check /> : <Link />}
-            {status === 'copied' ? t.copied : t.link}
-          </button>
-          <button
-            disabled={!ready}
-            onClick={() => {
-              if (ready) {
-                download(ready.blob, 'TuneBPMKey-' + token(picked) + '.png');
-                event('card_download');
-              }
-            }}
-          >
-            <Download />
-            {t.image}
-          </button>
-          {typeof navigator.share === 'function' && (
-            <button onClick={send}>
-              <Send />
-              {t.send}
-            </button>
+        <div className="card-actions">
+          {actedOn === url && !isSaved && !unavailable && !manual && (
+            <div className="return-prompt">
+              <span>{t.keepHint}</span>
+              <button type="button" onClick={() => toggle(picked, 'after_share')}>
+                <Bookmark />
+                {t.save}
+              </button>
+            </div>
           )}
+          {manual?.url === url && (
+            <textarea
+              readOnly
+              value={manual.value}
+              aria-label={t.link}
+              onFocus={(e) => e.target.select()}
+              autoFocus
+            />
+          )}
+          <div className="actions">
+            {native ? (
+              <button className="primary" onClick={send}>
+                <Send />
+                {t.send}
+              </button>
+            ) : (
+              <button className="primary" onClick={() => void copy(true)}>
+                {showCopied(true) ? <Check /> : <MessageCircle />}
+                {showCopied(true) ? t.copied : t.copyInvite}
+              </button>
+            )}
+            <button onClick={() => void copy(false)}>
+              {showCopied(false) ? <Check /> : <Link />}
+              {showCopied(false) ? t.copied : t.link}
+            </button>
+            <button
+              disabled={!ready}
+              onClick={() => {
+                if (ready) {
+                  download(ready.blob, 'TuneBPMKey-' + token(picked) + '.png');
+                  setActedOn(url);
+                  event('card_download');
+                }
+              }}
+            >
+              <Download />
+              {t.image}
+            </button>
+          </div>
+          <span className="sr-only" role="status">
+            {copied?.url === url ? t.copied : ''}
+          </span>
         </div>
-        {status === 'errorCopy' && (
-          <input readOnly value={url} aria-label={t.link} onFocus={(e) => e.target.select()} />
-        )}
       </div>
     </Dialog>
   );

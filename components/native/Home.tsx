@@ -1,6 +1,9 @@
 'use client';
 
+import Scenery from './Scenery';
+
 import Analyzer from './Analyzer';
+import TempoExample from './TempoExample';
 import { useLibrary } from './SiteShell';
 import { useHomeLocale } from '../../lib/home-i18n';
 import { Plus, ArrowUpRight, Bookmark, AudioLines, Share2 } from 'lucide-react';
@@ -13,6 +16,7 @@ export default function Home() {
     [t.methodQ, t.methodA],
     [t.privacyQ, t.privacyA],
     [t.faqOneQ, t.faqOneA],
+    [t.tempoExampleQ, t.tempoExampleA],
     [t.faqTwoQ, t.faqTwoA],
     [t.faqThreeQ, t.faqThreeA],
     [t.faqFourQ, t.faqFourA],
@@ -25,7 +29,7 @@ export default function Home() {
   return (
     <main id="main" tabIndex={-1} className={studio ? 'studio studio-view' : 'quick-home'}>
       <header className={studio ? 'studio-intro' : 'quick-intro'}>
-        {studio && <div className="scenery" aria-hidden="true" />}
+        {studio && <Scenery />}
         <h1>{studio ? t.studioTitle : t.heroTitle}</h1>
         <p>
           {invited
@@ -59,6 +63,11 @@ export default function Home() {
               <p>{t.shareHint}</p>
             </article>
           </div>
+          <article className="studio-example">
+            <h2>{t.tempoExampleQ}</h2>
+            <p>{t.tempoExampleA}</p>
+            <TempoExample />
+          </article>
         </section>
       ) : (
         <>
@@ -93,6 +102,7 @@ export default function Home() {
                   <Plus />
                 </summary>
                 <p>{a}</p>
+                {q === t.tempoExampleQ && <TempoExample />}
               </details>
             ))}
           </section>

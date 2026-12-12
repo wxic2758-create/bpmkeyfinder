@@ -134,7 +134,19 @@ for (const rate of [8000, 22050, 44100, 48000]) {
 console.log('20 off-grid drum passages: tempo, half-time precision, phase and unclear key passed.');
 
 // Verify both directions for each pair, including the enharmonic pitch labels.
-import { wheel, compatible, camelot, tonicTriad, transition, parsePrint, token } from '../lib/music.ts';
+import {
+  wheel,
+  compatible,
+  camelot,
+  tonicTriad,
+  transition,
+  parsePrint,
+  token,
+  melodyReply,
+  joinBeats,
+  dailyBeat,
+  pairTitle,
+} from '../lib/music.ts';
 for (const current of wheel) {
   const [relative, left, right] = compatible(current.code);
   assert.equal(camelot(current.key), current.code);
@@ -159,6 +171,42 @@ for (const current of wheel) {
     assert.equal(result.count, 2);
   }
 }
+const original = { bpm: 120, code: '8B', art: 0 };
+const expectedTransition = { relation: 'related', normalized: 116, gap: -4 };
+for (const [tempo, factor] of [
+  [58, 2],
+  [116, 1],
+  [232, 0.5],
+]) {
+  const incoming = { bpm: tempo, code: '8A', art: 1 };
+  const { count, change, ...fact } = transition(original, incoming);
+  assert.deepEqual(fact, expectedTransition);
+  assert.equal(count, factor);
+  assert.equal(change.toFixed(1), '3.4');
+  assert.equal(pairTitle(original, incoming, { together: 'yes', surprise: 'no' }), 'yes');
+}
+for (const { code } of wheel) {
+  const base = { ...original, code, previous: { ...original }, name: 'private.mp3' };
+  for (const art of [0, 1, 2]) {
+    const reply = melodyReply(base, art);
+    assert.equal(reply.code, compatible(code)[art].code);
+    assert.equal(reply.bpm, base.bpm);
+    assert.equal(reply.art, art);
+    assert.deepEqual(reply.previous, { ...original, code });
+    assert.deepEqual(parsePrint(token(reply)), reply);
+    assert.equal(transition(base, reply).relation, 'related');
+    assert.deepEqual(joinBeats(base, { ...reply, name: 'second.mp3' }), reply);
+  }
+}
+const uniqueDays = new Set();
+for (let i = 0; i < 264; i++) {
+  const morning = dailyBeat(new Date(2026, 0, i + 1, 0, 1));
+  const night = dailyBeat(new Date(2026, 0, i + 1, 23, 59));
+  assert.deepEqual(morning, night);
+  assert.deepEqual(parsePrint(token(morning)), morning);
+  uniqueDays.add(token(morning));
+}
+assert.equal(uniqueDays.size, 264);
 assert.deepEqual(tonicTriad('Key unclear'), []);
 console.log('24 tonic chords, relative major/minor, 576 transitions and paired card links passed.');
 

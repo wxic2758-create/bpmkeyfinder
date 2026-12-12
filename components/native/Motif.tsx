@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AudioLines, Square } from 'lucide-react';
 import { useHomeLocale } from '../../lib/home-i18n';
 import { audioContextCtor } from '../../lib/read-audio';
-import { pitches, trackEvent, type Print, wheel } from '../../lib/music';
+import { pitches, token, trackEvent, type Print, wheel } from '../../lib/music';
 
 // A postcard is a tiny score. Its cover chooses the voicing and the remaining
 // two fields determine all pitches and timing. No notes come from the source.
@@ -44,15 +44,15 @@ function motif(ctx: AudioContext, print: Print, start: number) {
   }
   return pluck(root, start + 7 * step, 0.36, tail + 0.12);
 }
-export default function Motif({ print }: { print: Print }) {
-  const { t } = useHomeLocale();
+type MotifEntry = 'mood' | 'editor' | 'daily' | 'saved' | 'reference' | 'result';
+export function useMotifPlayback(resetOnChange?: string) {
   const context = useRef<AudioContext | null>(null);
-  const [playing, setPlaying] = useState(false),
+  const [active, setActive] = useState(''),
     [failed, fail] = useState(false);
   function stop() {
     if (context.current) void context.current.close().catch(() => {});
     context.current = null;
-    setPlaying(false);
+    setActive('');
   }
   useEffect(() => {
     window.addEventListener('stop-motif', stop);
@@ -60,9 +60,9 @@ export default function Motif({ print }: { print: Print }) {
       window.removeEventListener('stop-motif', stop);
       stop();
     };
-  }, [print.art, print.bpm, print.code, print.previous?.art, print.previous?.bpm, print.previous?.code]);
-  async function play() {
-    if (playing) {
+  }, [resetOnChange]);
+  async function play(print: Print, entry: MotifEntry) {
+    if (active === token(print)) {
       stop();
       return;
     }
@@ -78,8 +78,8 @@ export default function Motif({ print }: { print: Print }) {
       await ctx.resume();
       if (context.current !== ctx) return;
       fail(false);
-      setPlaying(true);
-      trackEvent('motif_play', { pair: !!print.previous });
+      setActive(token(print));
+      trackEvent('motif_play', { pair: !!print.previous, entry });
       let start = ctx.currentTime + 0.045;
       if (print.previous) {
         motif(ctx, print.previous, start);
@@ -95,11 +95,33 @@ export default function Motif({ print }: { print: Print }) {
       }
     }
   }
+  return { active, failed, play };
+}
+
+export default function Motif({
+  print,
+  compact = false,
+  entry,
+}: {
+  print: Print;
+  compact?: boolean;
+  entry: MotifEntry;
+}) {
+  const { t } = useHomeLocale();
+  const { active, failed, play } = useMotifPlayback(token(print));
+  const playing = active === token(print);
+  const label = playing ? t.pause : print.previous ? t.duetPlay : t.motif;
   return (
     <>
-      <button type="button" className="motif" onClick={() => void play()}>
+      <button
+        type="button"
+        className={compact ? 'motif compact' : 'motif'}
+        onClick={() => void play(print, entry)}
+        aria-label={label}
+        title={compact ? label : undefined}
+      >
         {playing ? <Square fill="currentColor" /> : <AudioLines />}
-        {playing ? t.pause : print.previous ? t.duetPlay : t.motif}
+        {!compact && <span>{label}</span>}
       </button>
       {failed && <p role="alert">{t.errorPlayback}</p>}
     </>

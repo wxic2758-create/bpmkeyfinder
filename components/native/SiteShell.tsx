@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   useId,
   type ReactNode,
@@ -31,7 +32,9 @@ type Group = { title: string; links: Link[] };
 const KEY = 'tunebpmkey-prints-v1';
 type Library = {
   saved: string[];
-  toggle: (p: Print) => void;
+  toggle: (p: Print, entry?: 'result' | 'editor' | 'library' | 'after_share') => void;
+  setCandidate: (token: string) => void;
+  resume: (p: Print, entry: 'library' | 'continue') => void;
   reference: Print | null;
   setReference: (p: Print | null) => void;
   invited: boolean;
@@ -53,11 +56,17 @@ export function Dialog({
 }) {
   const id = useId(),
     ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!;
+    const trigger = document.activeElement;
     el.showModal();
     el.querySelector<HTMLButtonElement>('.tap')?.focus({ preventScroll: true });
-    return () => el.close();
+    // Close while the element is still in the document. Native restoration can
+    // otherwise miss the trigger when React detaches the dialog on Escape.
+    return () => {
+      el.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -131,16 +140,26 @@ export default function SiteShell({
   const { locale, setLocale, t, href, currentPath, openView } = useHomeLocale();
   const [modal, setModal] = useState<'tap' | 'wheel' | 'saved' | 'menu' | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
+  const [candidate, setCandidate] = useState('');
+  const current = parsePrint(candidate);
   const [unavailable, storageError] = useState(false);
   const [target, setTarget] = useState<Print | null>(null);
   const [invited, invite] = useState(false);
+  const loaded = useRef(false);
   const lastFragment = useRef<string | null>(null);
   useEffect(() => {
     function load() {
       try {
         const data: unknown = JSON.parse(localStorage.getItem(KEY) || '[]');
-        if (Array.isArray(data))
-          setSaved([...new Set(data.filter((v) => typeof v === 'string' && parsePrint(v)))]);
+        const records: string[] = Array.isArray(data)
+          ? [...new Set(data.filter((v) => typeof v === 'string' && parsePrint(v)))]
+          : [];
+        if (!loaded.current && records.length) {
+          trackEvent('saved_available', { pair: !!parsePrint(records[0])?.previous });
+        }
+        loaded.current = true;
+        setSaved(records);
+        storageError(false);
       } catch {
         storageError(true);
       }
@@ -152,7 +171,8 @@ export default function SiteShell({
       const next = parsePrint(code);
       setTarget(next);
       invite(!!next && kind === 'mix');
-      if (next) trackEvent(kind === 'mix' ? 'invite_open' : 'saved_open', { pair: !!next.previous });
+      if (next)
+        trackEvent(kind === 'mix' ? 'invite_open' : 'saved_open', { pair: !!next.previous, entry: 'link' });
     }
     load();
     readHash();
@@ -174,17 +194,37 @@ export default function SiteShell({
     setTarget(p);
     invite(false);
   }
-  function toggle(p: Print) {
+  function toggle(p: Print, entry: 'result' | 'editor' | 'library' | 'after_share' = 'result') {
     const key = token(p),
       next = saved.includes(key) ? saved.filter((k) => k !== key) : [key, ...saved];
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
       setSaved(next);
       storageError(false);
-      trackEvent(next.includes(key) ? 'card_save' : 'card_remove');
+      trackEvent(next.includes(key) ? 'card_save' : 'card_remove', { pair: !!p.previous, entry });
     } catch {
       storageError(true);
     }
+  }
+  function resume(p: Print, entry: 'library' | 'continue') {
+    setModal(null);
+    if (!isHome) {
+      location.assign(href('/studio/') + '#saved=' + token(p));
+      return;
+    }
+    openView('/studio/');
+    setReference(p);
+    requestAnimationFrame(() => {
+      const reference = document.querySelector<HTMLElement>('#check-track .reference');
+      reference?.querySelector<HTMLButtonElement>('.motif')?.focus({ preventScroll: true });
+      if (
+        reference &&
+        (reference.getBoundingClientRect().top < 0 ||
+          reference.getBoundingClientRect().top > innerHeight * 0.52)
+      )
+        reference.scrollIntoView({ block: 'center' });
+    });
+    trackEvent('saved_open', { entry, pair: !!p.previous });
   }
   const links = [
     { path: '/', label: t.navTool, icon: AudioLines, mode: null },
@@ -230,7 +270,17 @@ export default function SiteShell({
   );
   return (
     <LibraryContext.Provider
-      value={{ saved, toggle, reference: target, setReference, invited, unavailable, visit }}
+      value={{
+        saved,
+        toggle,
+        setCandidate,
+        resume,
+        reference: target,
+        setReference,
+        invited,
+        unavailable,
+        visit,
+      }}
     >
       <a
         className="skip-link"
@@ -322,11 +372,20 @@ export default function SiteShell({
             <>
               <p className="muted">{t.saveHint}</p>
               {unavailable && <p role="alert">{t.saveFail}</p>}
+              {current && !saved.includes(candidate) && (
+                <button className="primary save-candidate" onClick={() => toggle(current, 'library')}>
+                  <Bookmark />
+                  {current.previous ? t.pairSave : t.saveCard}
+                  <bdi>
+                    {num(locale, current.bpm)} BPM · {current.code}
+                  </bdi>
+                </button>
+              )}
               {saved.map((k) => {
                 const p = parsePrint(k)!;
                 return (
                   <div className="bar shelf" key={k}>
-                    <img src={'/records/' + sleeves[p.art] + '.webp'} alt="" width="48" height="48" />
+                    <img src={'/records/' + sleeves[p.art] + '-sm.webp'} alt="" width="48" height="48" />
                     <div>
                       {p.previous && <small>{t.duet}</small>}
                       <bdi dir="ltr">
@@ -339,28 +398,17 @@ export default function SiteShell({
                       </bdi>
                       <small>{keyName(wheel.find((n) => n.code === p.code)!.key, t)}</small>
                     </div>
-                    <button
-                      onClick={() => {
-                        if (!isHome) {
-                          location.assign(href('/studio/') + '#saved=' + k);
-                          return;
-                        }
-                        setModal(null);
-                        openView('/studio/');
-                        setReference(p);
-                        trackEvent('saved_open');
-                      }}
-                    >
+                    <button onClick={() => resume(p, 'library')}>
                       {t.compare}
                       <ArrowRight />
                     </button>
-                    <button className="icon" aria-label={t.remove} onClick={() => toggle(p)}>
+                    <button className="icon" aria-label={t.remove} onClick={() => toggle(p, 'library')}>
                       <Trash2 />
                     </button>
                   </div>
                 );
               })}
-              {!saved.length && (
+              {!saved.length && !current && (
                 <a className="cta-link" href={href('/')} onClick={(e) => visit(e, '/')}>
                   {t.navTool}
                   <ArrowRight />

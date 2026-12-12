@@ -70,8 +70,43 @@ export function transition(a: Print, b: Print) {
   const count = [1, 0.5, 2].sort(
     (x, y) => Math.abs(Math.log2(a.bpm / (b.bpm * x))) - Math.abs(Math.log2(a.bpm / (b.bpm * y))),
   )[0];
-  const change = (a.bpm / (b.bpm * count) - 1) * 100;
-  return { relation, count, change } as const;
+  const normalized = b.bpm * count;
+  const change = (a.bpm / normalized - 1) * 100;
+  return { relation, count, change, normalized, gap: normalized - a.bpm } as const;
+}
+
+export type CardSource = 'sample' | 'upload' | 'mixed' | 'melody' | 'saved' | 'daily';
+
+// Copy the musical values, never the participant's history or any file properties.
+export function joinBeats(from: Print, to: Print): Print {
+  const beat = ({ bpm, code, art }: Print) => ({ bpm, code, art });
+  return { ...beat(to), previous: beat(from) };
+}
+
+export function melodyReply(base: Print, art: number): Print {
+  // A relative key or one step around the circle of fifths, at the same tempo.
+  const chord = compatible(base.code)[art];
+  return joinBeats(base, { bpm: base.bpm, code: chord.code, art });
+}
+
+// A shared daily prompt based on the local calendar. No account, streak, or device identifier.
+export function dailyBeat(date: Date): Print {
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const tempos = [96, 126, 92, 108, 120, 82, 116, 132, 104, 128, 88];
+  const cycle = (n: number, size: number) => ((n % size) + size) % size;
+  return {
+    bpm: tempos[cycle(day, tempos.length)],
+    code: wheel[cycle(day * 7, wheel.length)].code,
+    art: cycle(day, sleeves.length),
+  };
+}
+
+export function pairTitle(from: Print, to: Print, t: HomeStrings) {
+  const match = transition(from, to);
+  return match.relation === 'contrast' || Math.abs(match.change) > 8 ? t.surprise : t.together;
+}
+export function cardLine(p: Print, t: HomeStrings) {
+  return p.previous ? pairTitle(p.previous, p, t) + ' · ' + t.duetQuestion : t.challenge;
 }
 export function csv(rows: { name: string; bpm: number; key: string }[]) {
   function cell(value: string) {
