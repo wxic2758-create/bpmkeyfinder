@@ -23,4 +23,13 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_BUILD_ENV: preview
-          NEXT_PUBLIC_SITE_URL: https://shipsite-site-prj-0de333d6-743-bpmkeyfinder-preview.wxic2758.workers.dev
+          NEXT_PUBLIC_SITE_URL: https://tunebpmkey.com
+      - run: node scripts/qa-seo.mjs
+      - name: Check studio in Chrome with synthetic audio
+        run: |
+          python3 -m http.server 4175 -b 127.0.0.1 -d dist >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          export CHROME_PATH="$(command -v google-chrome)"
+          export TUNEBPMKEY_TEST_URL=http://127.0.0.1:4175
+          node scripts/qa-studio.cjs

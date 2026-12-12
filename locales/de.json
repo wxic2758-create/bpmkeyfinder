@@ -18,7 +18,7 @@
   "languageLabel": "Sprache",
   "benefitsLabel": "Warum TuneBPMKey verwenden?",
   "eyebrow": "Ein klarerer Ausgangspunkt für Ihren nächsten Mix",
-  "heroTitle": "Finden Sie das Tempo. Hören Sie die Harmonie.",
+  "heroTitle": "BPM und Tonart kostenlos ermitteln",
   "heroLead": "Schätzen Sie BPM und Tonart eines Titels auf Ihrem Gerät und vergleichen Sie dann den Takt mit dem Originalton.",
   "benefitFree": "Kostenlose Nutzung",
   "benefitLocal": "Der Ton bleibt auf Ihrem Gerät",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Kann Live-Musik einen konstanten BPM haben?",
   "faqThreeA": "Nicht immer. Ein Live-Künstler kann schneller oder langsamer werden. Hören Sie sich den Abschnitt an, den Sie mischen möchten.",
   "faqFourQ": "Wird sich durch die Beschleunigung von Audio die Tonart ändern?",
-  "faqFourA": "Ja, wenn die Software die Geschwindigkeit ändert, ohne die Tonhöhe beizubehalten. Überprüfen Sie die Tonhöheneinstellungen in Ihrer Mischsoftware."
+  "faqFourA": "Ja, wenn die Software die Geschwindigkeit ändert, ohne die Tonhöhe beizubehalten. Überprüfen Sie die Tonhöheneinstellungen in Ihrer Mischsoftware.",
+  "estimate": "Schätzung",
+  "original": "Nur Audio",
+  "compare": "Zweiten Track vergleichen",
+  "remove": "B entfernen",
+  "same": "Gleiche Tonart",
+  "relative": "Parallele Dur- und Molltonarten",
+  "different": "Verschiedene Tonarten",
+  "preview": "Kartenvorschau",
+  "share": "Teilen",
+  "export": "PNG herunterladen",
+  "copyText": "Text und Link kopieren",
+  "close": "Schließen",
+  "invitation": "Welchen Track würdest du als Nächstes spielen?"
 }

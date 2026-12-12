@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { absoluteSiteUrl, localePublicPath, normalizeRoutePath, siteConfig } from "../lib/site-config";
+import { isPreviewDeployment, absoluteSiteUrl, localePublicPath, normalizeRoutePath, siteConfig } from "../lib/site-config";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (isPreviewDeployment()) return [];
   const primary: MetadataRoute.Sitemap = siteConfig.routes.filter((route) => route.index !== false).map((route) => ({
     url: absoluteSiteUrl(route.path === "/" ? "/" : route.path),
     // The page's own last content change (written when its words are), never the build time.

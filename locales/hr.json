@@ -18,7 +18,7 @@
   "languageLabel": "Jezik",
   "benefitsLabel": "Zašto koristiti TuneBPMKey",
   "eyebrow": "Jasnije polazište za vaš sljedeći miks",
-  "heroTitle": "Pronađite tempo. Čuj harmoniju.",
+  "heroTitle": "Besplatno otkrivanje BPM-a i tonaliteta",
   "heroLead": "Procijenite BPM i glazbeni ključ iz pjesme na svom uređaju, a zatim usporedite ritam s izvornim zvukom.",
   "benefitFree": "Besplatno korištenje",
   "benefitLocal": "Audio ostaje na vašem uređaju",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Može li živa glazba imati jedan stalni BPM?",
   "faqThreeA": "Ne uvijek. Izvođač uživo može ubrzati ili usporiti. Poslušajte odjeljak koji želite miksati.",
   "faqFourQ": "Hoće li ubrzanje zvuka promijeniti ključ?",
-  "faqFourA": "Da, ako softver mijenja brzinu bez očuvanja visine. Provjerite postavke visine u svom softveru za miksanje."
+  "faqFourA": "Da, ako softver mijenja brzinu bez očuvanja visine. Provjerite postavke visine u svom softveru za miksanje.",
+  "estimate": "Procjena",
+  "original": "Samo zvuk",
+  "compare": "Usporedi drugu pjesmu",
+  "remove": "Ukloni B",
+  "same": "Isti tonalitet",
+  "relative": "Paralelni dur i mol",
+  "different": "Različiti tonaliteti",
+  "preview": "Pregled kartice",
+  "share": "Podijeli",
+  "export": "Preuzmi PNG",
+  "copyText": "Kopiraj tekst i poveznicu",
+  "close": "Zatvori",
+  "invitation": "Što biste pustili sljedeće?"
 }

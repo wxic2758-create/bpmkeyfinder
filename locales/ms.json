@@ -18,7 +18,7 @@
   "languageLabel": "Bahasa",
   "benefitsLabel": "Mengapa menggunakan TuneBPMKey",
   "eyebrow": "Titik permulaan yang lebih jelas untuk campuran anda yang seterusnya",
-  "heroTitle": "Cari tempo. Dengar keharmonian.",
+  "heroTitle": "Pengesan BPM dan nada dasar percuma",
   "heroLead": "Anggarkan BPM dan kunci muzik daripada trek pada peranti anda, kemudian semak rentak dengan audio asal.",
   "benefitFree": "Percuma untuk digunakan",
   "benefitLocal": "Audio kekal pada peranti anda",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Bolehkah muzik langsung mempunyai satu BPM berterusan?",
   "faqThreeA": "Bukan selalu. Seorang penghibur secara langsung boleh mempercepatkan atau memperlahankan. Dengar bahagian yang anda ingin campurkan.",
   "faqFourQ": "Adakah mempercepatkan audio akan mengubah kuncinya?",
-  "faqFourA": "Ya, jika perisian menukar kelajuan tanpa mengekalkan padang. Semak tetapan nada dalam perisian pencampuran anda."
+  "faqFourA": "Ya, jika perisian menukar kelajuan tanpa mengekalkan padang. Semak tetapan nada dalam perisian pencampuran anda.",
+  "estimate": "Anggaran",
+  "original": "Audio sahaja",
+  "compare": "Bandingkan trek kedua",
+  "remove": "Alih keluar B",
+  "same": "Nada yang sama",
+  "relative": "Major dan minor relatif",
+  "different": "Nada berbeza",
+  "preview": "Pratonton kad",
+  "share": "Kongsi",
+  "export": "Muat turun PNG",
+  "copyText": "Salin teks dan pautan",
+  "close": "Tutup",
+  "invitation": "Lagu apa yang akan anda mainkan selepas ini?"
 }

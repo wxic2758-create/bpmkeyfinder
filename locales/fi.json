@@ -18,7 +18,7 @@
   "languageLabel": "Kieli",
   "benefitsLabel": "Miksi käyttää TuneBPMKey:ta",
   "eyebrow": "Selkeämpi lähtökohta seuraavalle sekoituksellesi",
-  "heroTitle": "Löydä tempo. Kuuntele harmonia.",
+  "heroTitle": "Ilmainen BPM- ja sävellajitunnistin",
   "heroLead": "Arvioi BPM ja musiikillinen sävel laitteellasi olevan kappaleen perusteella ja vertaa sitten rytmiä alkuperäiseen ääneen.",
   "benefitFree": "Ilmainen käyttää",
   "benefitLocal": "Ääni pysyy laitteessasi",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Voiko elävällä musiikilla olla yksi vakio BPM?",
   "faqThreeA": "Ei aina. Live-esiintyjä voi nopeuttaa tai hidastaa. Kuuntele jakso, jonka haluat sekoittaa.",
   "faqFourQ": "Muuttaako äänen nopeuttaminen sen avainta?",
-  "faqFourA": "Kyllä, jos ohjelmisto muuttaa nopeutta säilyttämättä sävelkorkeutta. Tarkista sävelkorkeusasetukset miksausohjelmistosta."
+  "faqFourA": "Kyllä, jos ohjelmisto muuttaa nopeutta säilyttämättä sävelkorkeutta. Tarkista sävelkorkeusasetukset miksausohjelmistosta.",
+  "estimate": "Arvio",
+  "original": "Vain ääni",
+  "compare": "Vertaa toiseen kappaleeseen",
+  "remove": "Poista B",
+  "same": "Sama sävellaji",
+  "relative": "Rinnakkaiset duuri ja molli",
+  "different": "Eri sävellajit",
+  "preview": "Esikatsele korttia",
+  "share": "Jaa",
+  "export": "Lataa PNG",
+  "copyText": "Kopioi teksti ja linkki",
+  "close": "Sulje",
+  "invitation": "Minkä kappaleen soittaisit seuraavaksi?"
 }

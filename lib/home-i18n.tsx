@@ -58,10 +58,47 @@ export function HomeLocaleProvider({ children, active }: { children: ReactNode; 
 
 export function useHomeLocale() { return useContext(LocaleContext); }
 
-export function languageName(code: Locale): string {
-  try { return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code; }
-  catch { return code; }
-}
+// Keep SSR and WebKit in agreement across different ICU versions.
+const names: Record<Locale,string> = {
+  "en": "English",
+  "ar": "العربية",
+  "ca": "català",
+  "cs": "čeština",
+  "da": "dansk",
+  "de": "Deutsch",
+  "el": "Ελληνικά",
+  "es-ES": "español de España",
+  "es-MX": "español de México",
+  "fi": "suomi",
+  "fr-FR": "français (France)",
+  "fr-CA": "français canadien",
+  "he": "עברית",
+  "hi": "हिन्दी",
+  "hr": "hrvatski",
+  "hu": "magyar",
+  "id": "Indonesia",
+  "it": "italiano",
+  "ja": "日本語",
+  "ko": "한국어",
+  "ms": "Melayu",
+  "nl": "Nederlands",
+  "no": "norsk",
+  "pl": "polski",
+  "pt-BR": "português (Brasil)",
+  "pt-PT": "português europeu",
+  "ro": "română",
+  "ru": "русский",
+  "sk": "slovenčina",
+  "sv": "svenska",
+  "th": "ไทย",
+  "tr": "Türkçe",
+  "uk": "українська",
+  "vi": "Tiếng Việt",
+  "zh-CN": "中文（中国）",
+  "zh-TW": "中文（台灣）"
+};
+
+export function languageName(code: Locale) { return names[code]; }
 
 export function interpolate(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => key in values ? String(values[key]) : match);

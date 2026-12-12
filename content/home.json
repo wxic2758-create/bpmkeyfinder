@@ -1,8 +1,8 @@
 {
   "title": "TuneBPMKey — Free BPM & Key Finder",
-  "description": "Find a track’s BPM and musical key in your browser. Compare a metronome with original audio. Free, with no account or audio upload.",
-  "h1": "Find the tempo. Hear the harmony.",
-  "heroText": "Estimate BPM and musical key from a track on your device, then check the beat against the original audio.",
+  "description": "Free BPM and key finder for MP3 or WAV in your browser. Compare two tracks, hear half or double time and save a mix card. Up to 25 MB each, 4 seconds to 10 minutes.",
+  "h1": "Free BPM and key finder",
+  "heroText": "Check the beat against your audio, then compare a second track. No uploads or sign-up.",
   "ctas": [],
   "sections": [
     {

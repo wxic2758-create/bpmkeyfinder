@@ -27,11 +27,11 @@ function Interior({ children, isHome, currentPath, brand, navLinks, footerGroups
   const { locale, setLocale, t } = useHomeLocale();
   return <>
     <a className="skip-link" href="#main">{t.skipLink}</a>
-    <header className="site-header">
-      <a className="site-brand" href="/" aria-label={t.brandHome}>{brand}</a>
+    <header className="site-header" id={isHome ? "mix-note" : undefined}>
+      <a className="site-brand" href="/" aria-label={t.brandHome}><span className="mark" aria-hidden="true"/>{brand}</a>
       <div className="site-header-right">
         <nav className="site-nav" aria-label={t.primaryNav}>
-          {navLinks.map((item) => <a key={item.href} href={item.href} aria-current={item.href === currentPath ? 'page' : undefined}>{localizedLabel(item, t)}</a>)}
+          {navLinks.map((item) => <a key={item.href} href={isHome && item.href === "/" ? "#tool" : item.href} aria-current={item.href === currentPath ? 'page' : undefined}>{localizedLabel(item, t)}</a>)}
         </nav>
         <label className="language-control">
           <span>{t.languageLabel}</span>

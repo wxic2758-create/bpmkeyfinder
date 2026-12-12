@@ -44,6 +44,8 @@ export default function Contact({ content }: NativeRouteProps) {
   return (
     <main id="main" className="track-page">
       <Header c={content} />
+      {process.env.NEXT_PUBLIC_STATIC_REVIEW === '1' ?
+        <p lang="en" dir="ltr">The contact form is disabled in this isolated preview.</p> :
       <form data-shipsite-contact method="post" action="/api/_site/contact" onSubmit={send}>
         <label>
           {copy['contact.formName']}
@@ -63,7 +65,7 @@ export default function Contact({ content }: NativeRouteProps) {
         <p data-shipsite-status role="status" aria-live="polite">
           {status ? copy[`contact.form${status[0].toUpperCase()}${status.slice(1)}`] : ''}
         </p>
-      </form>
+      </form>}
       {content.sections.map((section) => (
         <Section key={section.id} s={section} />
       ))}

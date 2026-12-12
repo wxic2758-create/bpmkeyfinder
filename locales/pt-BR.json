@@ -18,7 +18,7 @@
   "languageLabel": "Linguagem",
   "benefitsLabel": "Por que usar TuneBPMKey",
   "eyebrow": "Um ponto de partida mais claro para sua próxima mixagem",
-  "heroTitle": "Encontre o ritmo. Ouça a harmonia.",
+  "heroTitle": "Detector gratuito de BPM e tonalidade",
   "heroLead": "Estime o BPM e o tom musical de uma faixa no seu dispositivo e compare a batida com o áudio original.",
   "benefitFree": "Grátis para usar",
   "benefitLocal": "O áudio permanece no seu dispositivo",
@@ -87,5 +87,18 @@
   "faqThreeQ": "A música ao vivo pode ter um BPM constante?",
   "faqThreeA": "Nem sempre. Um artista ao vivo pode acelerar ou desacelerar. Ouça a seção que deseja mixar.",
   "faqFourQ": "A aceleração do áudio mudará sua tonalidade?",
-  "faqFourA": "Sim, se o software alterar a velocidade sem preservar o tom. Verifique as configurações de pitch no seu software de mixagem."
+  "faqFourA": "Sim, se o software alterar a velocidade sem preservar o tom. Verifique as configurações de pitch no seu software de mixagem.",
+  "estimate": "Estimativa",
+  "original": "Só áudio",
+  "compare": "Comparar outra faixa",
+  "remove": "Remover B",
+  "same": "Mesma tonalidade",
+  "relative": "Maior e menor relativas",
+  "different": "Tonalidades diferentes",
+  "preview": "Prévia do cartão",
+  "share": "Compartilhar",
+  "export": "Baixar PNG",
+  "copyText": "Copiar texto e link",
+  "close": "Fechar",
+  "invitation": "Que música você tocaria depois?"
 }

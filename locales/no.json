@@ -18,7 +18,7 @@
   "languageLabel": "Språk",
   "benefitsLabel": "Hvorfor bruke TuneBPMKey",
   "eyebrow": "Et klarere utgangspunkt for din neste miks",
-  "heroTitle": "Finn tempoet. Hør harmonien.",
+  "heroTitle": "Finn BPM og toneart gratis",
   "heroLead": "Anslå BPM og musikalsk nøkkel fra et spor på enheten din, og sjekk deretter takten mot den originale lyden.",
   "benefitFree": "Gratis å bruke",
   "benefitLocal": "Lyden forblir på enheten",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Kan levende musikk ha én konstant BPM?",
   "faqThreeA": "Ikke alltid. En live-artist kan øke hastigheten eller redusere hastigheten. Lytt til delen du vil mikse.",
   "faqFourQ": "Vil øke hastigheten på lyden endre nøkkelen?",
-  "faqFourA": "Ja, hvis programvaren endrer hastighet uten å bevare tonehøyde. Sjekk tonehøydeinnstillingene i mikseprogramvaren."
+  "faqFourA": "Ja, hvis programvaren endrer hastighet uten å bevare tonehøyde. Sjekk tonehøydeinnstillingene i mikseprogramvaren.",
+  "estimate": "Anslag",
+  "original": "Bare lyd",
+  "compare": "Sammenlign med et annet spor",
+  "remove": "Fjern B",
+  "same": "Samme toneart",
+  "relative": "Parallelle dur- og molltonearter",
+  "different": "Ulike tonearter",
+  "preview": "Forhåndsvis kort",
+  "share": "Del",
+  "export": "Last ned PNG",
+  "copyText": "Kopier tekst og lenke",
+  "close": "Lukk",
+  "invitation": "Hva ville du spilt etterpå?"
 }

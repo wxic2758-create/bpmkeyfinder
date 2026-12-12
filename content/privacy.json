@@ -8,7 +8,7 @@
     {
       "id": "audio",
       "title": "Audio analysis",
-      "body": "The analyzer reads and decodes the file in your browser. Source audio and its file name are not sent to our server by the analyzer. Audio buffers are released when you choose another file or leave the page. The analyzer currently handles one file at a time and does not save a library."
+      "body": "The analyzer reads and decodes the file in your browser. Source audio and its file name are not sent to our server by the analyzer. The two excerpts stay in this tab. Shared cards omit audio and file names. Replacing or clearing a track releases its excerpt. No library is saved. You choose whether to share estimates, a link and an optional mood."
     },
     {
       "id": "analytics",

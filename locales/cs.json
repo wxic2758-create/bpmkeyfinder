@@ -18,7 +18,7 @@
   "languageLabel": "Jazyk",
   "benefitsLabel": "Proč používat TuneBPMKey",
   "eyebrow": "Jasnější výchozí bod pro váš další mix",
-  "heroTitle": "Najděte tempo. Poslouchejte harmonii.",
+  "heroTitle": "Bezplatná detekce BPM a tóniny",
   "heroLead": "Odhadněte BPM a hudební klíč ze stopy ve vašem zařízení a poté zkontrolujte rytmus oproti původnímu zvuku.",
   "benefitFree": "Zdarma k použití",
   "benefitLocal": "Zvuk zůstane na vašem zařízení",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Může mít živá hudba jeden konstantní BPM?",
   "faqThreeA": "Ne vždy. Živý umělec může zrychlit nebo zpomalit. Poslouchejte sekci, kterou chcete smíchat.",
   "faqFourQ": "Změní zrychlení zvuku jeho klíč?",
-  "faqFourA": "Ano, pokud software změní rychlost bez zachování výšky tónu. Zkontrolujte nastavení výšky tónu ve vašem mixážním softwaru."
+  "faqFourA": "Ano, pokud software změní rychlost bez zachování výšky tónu. Zkontrolujte nastavení výšky tónu ve vašem mixážním softwaru.",
+  "estimate": "Odhad",
+  "original": "Pouze zvuk",
+  "compare": "Porovnat druhou skladbu",
+  "remove": "Odebrat B",
+  "same": "Stejná tónina",
+  "relative": "Paralelní dur a moll",
+  "different": "Různé tóniny",
+  "preview": "Náhled karty",
+  "share": "Sdílet",
+  "export": "Stáhnout PNG",
+  "copyText": "Kopírovat text a odkaz",
+  "close": "Zavřít",
+  "invitation": "Co pustíte jako další skladbu?"
 }
