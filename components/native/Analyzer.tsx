@@ -5,6 +5,7 @@ import { exercise } from '../../lib/practice';
 import { studio } from '../../locales/studio';
 import { Passage, type Clock } from './Passage';
 import MixCard from './MixCard';
+import CheckKey from './CheckKey';
 import { useEffect, useRef, useState, type RefObject, type ChangeEvent, type DragEvent } from 'react';
 import { parsePcmWav, synthesizeSampleWav, type DecodedAudio, type MeasurementResult } from '../../lib/audio-analyzer';
 import { interpolate, useHomeLocale, type HomeStringKey } from '../../lib/home-i18n';
@@ -447,6 +448,7 @@ function Deck({ id, publish, listen, controls, playback, setPlayback, remove }: 
       {success && result && <>
         <div className="deck-title"><span className="deck-id">{id}</span><bdi className="filename" data-clarity-mask="true">{chosen}</bdi>
           <span>{t.estimate}</span>
+          <CheckKey value={result.key} silence={() => { listen(id, stopPlayback); stopPlayback(); }}/>
           {id === 'A' && <button type="button" className="plain clear" aria-label={t.reset} onClick={reset}>×</button>}</div>
         <div className="metrics">
           <div className="metric"><span>{t.bpmLabel}</span><strong>{result.bpm ? number(result.bpm) : t.bpmUnclear}</strong>{!!result.bpm && <small> BPM</small>}</div>

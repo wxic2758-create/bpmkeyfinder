@@ -64,6 +64,18 @@ async function run(browser,width,locale,mode) {
   };
   await p.goto(base+'/#mix-note',{waitUntil:'networkidle'});
   const $=s=>p.locator(s);
+  const checkContrast=async(buttons)=> {
+    const ratios=await buttons.evaluateAll(items=>items.map(button=>{
+      const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
+        const v=n/255;
+        return sum+[.2126,.7152,.0722][i]*(v<.04045?v/12.92:((v+.055)/1.055)**2.4);
+      },0);
+      const style=getComputedStyle(button);
+      const fg=luminance(style.color),bg=luminance(style.backgroundColor);
+      return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+    }));
+    assert.ok(ratios.every(r=>r>=4.5),'Button contrast '+ratios);
+  };
   const visible=async s=>{
     const b=await $(s).boundingBox();
     assert.ok(b && b.y>=0 && b.y+b.height<=height, s+' '+JSON.stringify(b));
@@ -82,6 +94,31 @@ async function run(browser,width,locale,mode) {
   const listen=await visible('.listen'),copy=await visible('.result-actions button:first-child');
   assert.equal(await $('.readout:focus').count(),1);
   await shot('recipient');
+  await $('.check-key').focus();
+  await p.keyboard.press('Enter');
+  await $('.key-dialog').waitFor();
+  assert.equal(await $('.chord[aria-pressed=true]').count(),0);
+  if (locale==='zh-CN') assert.match(await $('.key-dialog').innerText(),/C 大调.*8B[\s\S]*A 小调.*8A/);
+  if (locale==='en') assert.match(await $('.key-dialog').innerText(),/C major.*8B[\s\S]*A minor.*8A/);
+  const chord=async i=>{
+    const button=$('.chord').nth(i);
+    await button.focus();
+    await p.keyboard.press('Enter');
+    await $('.chord[aria-pressed=true]').waitFor();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+  };
+  await chord(0);
+  await chord(1);
+  await checkContrast($('.chord'));
+  await shot('key');
+  await p.keyboard.press('Enter');
+  assert.equal(await $('.chord[aria-pressed=true]').count(),0);
+  await chord(0);
+  await p.keyboard.press('Escape');
+  await $('.key-dialog').waitFor({state:'detached'});
+  assert.equal(await $('.check-key:focus').count(),1);
+  assert.match(await $('.metric strong').first().innerText(),/120|١٢٠/);
+  await $('.preview').focus();
   await $('.preview').click();
   await p.waitForFunction(()=>[...document.querySelectorAll('.exports button')].some(b=>b.innerText.includes('PNG')&&!b.disabled));
   if(locale==='zh-CN') {
@@ -91,6 +128,7 @@ async function run(browser,width,locale,mode) {
   }
   await shot('single-card');
   await $('dialog').press('Escape');
+  await $('.preview:focus').waitFor();
   await $('.listen').click();
   await $('.trace span').waitFor();
   await $('.add').click();
@@ -104,21 +142,9 @@ async function run(browser,width,locale,mode) {
     const buttons=$('.pair-summary button');
     await buttons.first().scrollIntoViewIfNeeded();
     const y=await p.evaluate(()=>scrollY);
-    const checkContrast=async()=> {
-      const ratios=await buttons.evaluateAll(items=>items.map(button=>{
-        const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
-          const v=n/255;
-          return sum+[.2126,.7152,.0722][i]*(v<.04045?v/12.92:((v+.055)/1.055)**2.4);
-        },0);
-        const style=getComputedStyle(button);
-        const fg=luminance(style.color),bg=luminance(style.backgroundColor);
-        return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
-      }));
-      assert.ok(ratios.every(r=>r>=4.5),'A/B contrast '+ratios);
-    };
     for(const b of [buttons.first(),buttons.last()]) {
       await b.hover();
-      await checkContrast();
+      await checkContrast(buttons);
     }
     for (const i of [1,0,1]) {
       const button=buttons.nth(i);
@@ -128,7 +154,7 @@ async function run(browser,width,locale,mode) {
       assert.equal(await $('.trace span').count(),1);
       assert.equal(await p.evaluate(()=>scrollY),y);
       assert.match(await button.innerText(),/Ⅱ/);
-      await checkContrast();
+      await checkContrast(buttons);
     }
     await buttons.last().tap();
     assert.doesNotMatch(await buttons.last().innerText(),/Ⅱ/);

@@ -40,3 +40,20 @@ export function formatKey(key: string, major: string, minor: string, unclear: st
   const [root, mode] = key.split(' ');
   return root + ' ' + (mode === 'major' ? major : minor);
 }
+
+// Root position in a compact register around middle C. The relative
+// minor is three semitones below the major tonic, and vice versa.
+export function keyCheck(key: string) {
+  const parsed = wheel(key);
+  if (!parsed) return null;
+  const pitch = pitchClasses.indexOf(key.split(' ')[0]);
+  const minor = parsed.side === 'A';
+  function triad(root: number, isMinor: boolean) {
+    const midi = 54 + (root + 6) % 12;
+    return {
+      key: pitchClasses[root] + (isMinor ? ' minor' : ' major'),
+      notes: [midi, midi + (isMinor ? 3 : 4), midi + 7],
+    };
+  }
+  return [triad(pitch, minor), triad((pitch + (minor ? 3 : 9)) % 12, !minor)];
+}

@@ -129,3 +129,17 @@ for (const rate of [8000,22050,44100,48000]) {
     assert.deepEqual(control([],'click',tempo,rate,4),[tempo,'Key unclear']);
 }
 console.log('24 unmetered triads and 4s noise / slow / fast pulses across four sample rates passed.');
+import { keyCheck } from '../lib/studio.ts';
+assert.equal(keyCheck('Key unclear'), null);
+for (const [i,key] of keys.entries()) {
+  const [first,relative] = keyCheck(key);
+  assert.equal(first.key,key);
+  assert.equal(relative.key,keys[(i+12)%24]);
+  for (const chord of [first,relative]) {
+    const [root,third,fifth]=chord.notes;
+    assert.equal(names[root%12],chord.key.split(' ')[0]);
+    assert.equal(third-root,chord.key.endsWith('major')?4:3);
+    assert.equal(fifth-root,7);
+  }
+}
+console.log('All 24 tonic triads, relative roots, intervals and directions passed.');

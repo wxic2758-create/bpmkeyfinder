@@ -72,6 +72,7 @@ export default function MixCard({ a,b }: { a: Track; b: Track | null }) {
   const { locale, t } = useHomeLocale();
   const labels = studio(locale);
   const url = returnLink();
+  const trigger = useRef<HTMLButtonElement>(null);
   const ref = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [open, setOpen] = useState(false);
@@ -133,10 +134,10 @@ export default function MixCard({ a,b }: { a: Track; b: Track | null }) {
     catch { setStatus('errorCopy'); }
   }
   return <div className="mix-note">
-    <button type="button" className="preview" onClick={() => {setOpen(true);ref.current?.showModal();}}>
+    <button type="button" ref={trigger} className="preview" onClick={() => {setOpen(true);ref.current?.showModal();}}>
       <span className="disc-icon" aria-hidden="true"/>{t.preview}
     </button>
-    <dialog ref={ref} aria-labelledby="note-title" onClose={() => {setOpen(false); setFile(null);setCover(null);}}>
+    <dialog ref={ref} aria-labelledby="note-title" onClose={() => {setOpen(false); setFile(null);setCover(null); trigger.current?.focus({ preventScroll: true });}}>
       <div className="note-head"><h2 id="note-title">{labels.mix}</h2>
         <button type="button" className="plain" onClick={() => ref.current?.close()}>{t.close} ×</button>
       </div>
