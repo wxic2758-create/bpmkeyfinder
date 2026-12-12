@@ -44,7 +44,31 @@ export function playBlend(ctx: AudioContext, from: AudioInfo, to: AudioInfo, sta
   const end = cross + Math.min(4, to.length - pre);
   right.gain.setValueAtTime(0.84, end - 0.22).linearRampToValueAtTime(0, end);
   b.stop(end);
-  return b;
+  return { node: b, start, cross, end };
+}
+
+export type Blend = ReturnType<typeof playBlend>;
+
+// Use the actual audio clock. A suspended device must not show false progress.
+export function BlendProgress({ blend }: { blend: Blend }) {
+  const { t } = useHomeLocale();
+  const meter = useRef<HTMLProgressElement>(null);
+  useEffect(() => {
+    const progress = meter.current!;
+    const draw = () => {
+      progress.value = Math.max(0, blend.node.context.currentTime - blend.start);
+    };
+    draw();
+    const id = window.setInterval(draw, 80);
+    return () => window.clearInterval(id);
+  }, [blend]);
+  return (
+    <div className="blend-progress" dir="ltr">
+      <span aria-hidden="true">A</span>
+      <progress ref={meter} aria-label={t.blend} max={blend.end - blend.start} />
+      <span aria-hidden="true">B</span>
+    </div>
+  );
 }
 export default function Player({
   track,
@@ -62,6 +86,7 @@ export default function Player({
   const [clicks, setClicks] = useState(true);
   const [failed, setFailed] = useState(false);
   const [at, seek] = useState(0);
+  const [preview, setPreview] = useState<Blend | null>(null);
   const ctx = useRef<AudioContext | null>(null);
   const timing = useRef(0),
     clickBus = useRef<GainNode | null>(null);
@@ -69,6 +94,7 @@ export default function Player({
   function close() {
     const current = ctx.current;
     ctx.current = null;
+    setPreview(null);
     clickBus.current = null;
     if (current) void current.close().catch(() => {});
   }
@@ -113,7 +139,9 @@ export default function Player({
       let node: AudioBufferSourceNode;
       if (blend && from) {
         changeMode('blend');
-        node = playBlend(ac, from, track, now);
+        const preview = playBlend(ac, from, track, now);
+        setPreview(preview);
+        node = preview.node;
         trackEvent('transition_play');
       } else {
         changeMode('play');
@@ -225,10 +253,12 @@ export default function Player({
           </button>
           <div className="button-group" role="group" aria-label={t.alternateLabel} title={t.alternateHint}>
             <button data-clicks="primary" aria-pressed={!alternate} onClick={() => count(false)}>
-              {num(locale, track.bpm)} BPM
+              <bdi dir="ltr">{num(locale, track.bpm)} BPM</bdi>
+              <small>{t.countNormal}</small>
             </button>
             <button data-clicks="alternate" aria-pressed={alternate} onClick={() => count(true)}>
-              {num(locale, track.alternateBpm)} BPM
+              <bdi dir="ltr">{num(locale, track.alternateBpm)} BPM</bdi>
+              <small>{track.alternateBpm < track.bpm ? t.countHalf : t.countDouble}</small>
             </button>
           </div>
         </div>
@@ -240,6 +270,7 @@ export default function Player({
             {mode === 'blend' ? t.pause : t.blend}
           </button>
           <small>{t.fade}</small>
+          {preview && <BlendProgress blend={preview} />}
         </div>
       )}
       {failed && <p role="alert">{t.errorPlayback}</p>}

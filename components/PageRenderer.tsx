@@ -4,7 +4,7 @@ import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
-import { direction } from "../lib/localized-content";
+import { direction, socialImage } from "../lib/localized-content";
 import { breadcrumbListItem, faqEntities, localizedGraphText } from "../lib/localized-graph";
 // Static import by construction: the registry template always ships (empty by
 // default), so a static export can resolve it at build time. The native
@@ -248,7 +248,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // zero outbound links is a warning, not a failure (#2769).
   const v = config.visual;
   // The designed 1200×630 card is already optimized in public/records.
-  const ogImage = config.ogImage;
+  const ogImage = socialImage(route.contentKey, pageLanguage);
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
   // lib/static-assets.ts). Inlined, it rode every page three times: once in
   // <head> and twice more in the React data, the page's and the 404
@@ -358,12 +358,12 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {ogImage ? <meta property="og:image" content={absoluteSiteUrl(ogImage)} /> : null}
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={config.brandName} />
+        <meta property="og:image:alt" content={pageTitle} />
         <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         {ogImage ? <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} /> : null}
-        <meta name="twitter:image:alt" content={config.brandName} />
+        <meta name="twitter:image:alt" content={pageTitle} />
         {pageGraph ? <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: localizedGraphText(pageGraph, {
             language: pageLanguage, canonical, localizedHome,

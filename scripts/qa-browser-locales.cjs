@@ -62,6 +62,8 @@ async function checkDocument(page, code, section = '') {
       path: location.pathname,
       canonical: document.querySelector('link[rel=canonical]').href,
       ogTitle: og('title'),
+      image: og('image'),
+      twitterImage: meta('twitter:image'),
       ogDescription: og('description'),
       ogUrl: og('url'),
       ogLocale: og('locale'),
@@ -84,6 +86,12 @@ async function checkDocument(page, code, section = '') {
   assert.equal(state.path, home + section, code);
   assert.equal(state.canonical, origin + state.path, code);
   assert.equal(state.ogTitle, state.title, code);
+  assert.equal(
+    state.image,
+    origin + '/records/share/' + code + '/' + (section.slice(0, -1) || 'home') + '.jpg',
+    code,
+  );
+  assert.equal(state.image, state.twitterImage, code);
   assert.equal(state.ogDescription, state.description, code);
   assert.equal(state.twitterTitle, state.title, code);
   assert.equal(state.twitterDescription, state.description, code);
@@ -124,7 +132,7 @@ async function checkDocument(page, code, section = '') {
     assert.equal(node('WebSite').description, state.description, code);
     assert.equal(node('WebSite')['@id'], origin + '/#website', code);
     assert.equal(node('Organization')['@id'], origin + '/#organization', code);
-    assert.equal(state.questions.length, 6, code);
+    assert.equal(state.questions.length, 7, code);
   }
   const faq = node('FAQPage');
   if (section === 'pricing/') assert.equal(state.questions.length, 2, code);
@@ -162,7 +170,7 @@ async function checkViews(browser) {
     const t = JSON.parse(readFileSync(join(__dirname, '..', 'locales', code + '.json'), 'utf8'));
     await page.waitForFunction(
       (expected) => document.title === expected,
-      studio ? t.studioTitle + ' | TuneBPMKey' : t.metaTitle,
+      studio ? t.studioMeta + ' | TuneBPMKey' : t.metaTitle,
     );
     const state = await checkDocument(page, code, studio ? 'studio/' : '');
     assert.equal(await loc('.masthead [aria-current=page]').getAttribute('href'), state.path);

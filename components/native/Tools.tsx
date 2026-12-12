@@ -1,4 +1,6 @@
 'use client';
+
+import Scenery from './Scenery';
 import { useState, useEffect, useCallback } from 'react';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useHomeLocale } from '../../lib/home-i18n';
@@ -144,7 +146,7 @@ export default function Tools({
   if (embedded) return interior;
   return (
     <main id="main" className="studio standalone">
-      <div className="scenery" aria-hidden="true" />
+      <Scenery />
       <h1>{isTap ? t.tapTitle : t.wheelTitle}</h1>
       <section className="deck">{interior}</section>
       <div className="actions">

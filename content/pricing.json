@@ -1,7 +1,7 @@
 {
-  "title": "Pricing | TuneBPMKey",
+  "title": "Free BPM and key analysis with CSV export | TuneBPMKey",
   "description": "The free BPM and key finder is available now. Pro features are planned, with no checkout or subscription available yet.",
-  "h1": "Free analyzer, Pro planned",
+  "h1": "Free BPM and key analysis with CSV export",
   "heroText": "The free analyzer estimates BPM and tonality. Pro is planned for later. This site does not accept payments or subscriptions now.",
   "ctas": [
     {
@@ -21,7 +21,7 @@
           "body": "$0. BPM and tonality estimates, playback of the original audio passage, and metronome comparison."
         },
         {
-          "title": "Pro · coming soon",
+          "title": "Pro · Planned",
           "body": "Ideas for organizing larger music libraries are being explored. Features, limits, price, and launch date are not confirmed."
         }
       ]

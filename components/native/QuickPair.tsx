@@ -5,7 +5,8 @@ import { ArrowUpRight, AudioLines, Disc3, LoaderCircle, Pause, Plus, Share2, Upl
 import { useHomeLocale } from '../../lib/home-i18n';
 import { audioContextCtor } from '../../lib/read-audio';
 import { num, trackEvent, keyName, type Print } from '../../lib/music';
-import { playBlend } from './Player';
+import { BlendProgress, playBlend, type Blend } from './Player';
+import { openCard } from './Relay';
 import FilePrompt from './FilePrompt';
 import Postcard from './Postcard';
 import type { Row } from './Analyzer';
@@ -31,6 +32,7 @@ type QuickProps = {
   remove: (id: number) => void;
   cancel: () => void;
   retry: (item: Row) => void;
+  replace: (item: Row) => void;
   renderResult: (row: Row, slot: 'A' | 'B') => ReactNode;
   first: Print | null;
   second: Print | null;
@@ -46,6 +48,7 @@ export default function QuickPair({
   remove,
   cancel,
   retry,
+  replace,
   renderResult,
   comparison,
   first,
@@ -56,6 +59,9 @@ export default function QuickPair({
   const a = rows[0]?.result,
     b = rows[1]?.result;
   const [playing, setPlaying] = useState(false);
+  const [blend, setBlend] = useState<Blend | null>(null);
+  const source =
+    rows[0]?.file && rows[1]?.file ? 'upload' : rows[0]?.file || rows[1]?.file ? 'mixed' : 'sample';
   const [sharing, setSharing] = useState(false);
   const [soundError, setSoundError] = useState(false);
   const audio = useRef<AudioContext | null>(null);
@@ -64,6 +70,7 @@ export default function QuickPair({
     const ac = audio.current;
     audio.current = null;
     scheduled.current = false;
+    setBlend(null);
     if (ac) void ac.close().catch(() => {});
     setPlaying(false);
   }
@@ -118,7 +125,8 @@ export default function QuickPair({
     scheduled.current = true;
     try {
       const last = playBlend(ac, a, b, ac.currentTime + 0.05);
-      last.onended = () => {
+      setBlend(last);
+      last.node.onended = () => {
         if (audio.current === ac) stop();
       };
       trackEvent('transition_play', { source: 'pair' });
@@ -131,6 +139,7 @@ export default function QuickPair({
     const waiting = item.message === 'pending' && !busy;
     const measuring = busy && ['decoding', 'measuring', 'pending'].includes(item.message || '');
     const state = item.result ? 'success' : measuring ? 'running' : waiting ? 'ready' : 'error';
+    const changeFile = state === 'error' && !!item.file && item.message !== 'errorMeasure';
     return (
       <section
         key={item.id}
@@ -154,8 +163,8 @@ export default function QuickPair({
                 <button onClick={cancel}>{t.cancel}</button>
               ) : (
                 <>
-                  <button className="primary" onClick={() => retry(item)}>
-                    {t.reanalyze}
+                  <button className="primary" onClick={() => (changeFile ? replace(item) : retry(item))}>
+                    {changeFile ? t.swapFile : t.reanalyze}
                   </button>
                   <button
                     onClick={() => {
@@ -180,21 +189,10 @@ export default function QuickPair({
         <div className="pair-listen" data-clarity-mask="true">
           {comparison}
           <div className="bar">
-            <span dir="ltr">
-              A → B ·{' '}
-              {a.bpm && b.bpm
-                ? num(
-                    locale,
-                    (rows[1].alternate ? b.alternateBpm : b.bpm) -
-                      (rows[0].alternate ? a.alternateBpm : a.bpm),
-                    true,
-                  ) + ' BPM'
-                : '—'}
-            </span>
             {!!a.bpm && !!b.bpm && (
               <button className="blend-toggle" onClick={preview}>
                 {playing ? <Pause /> : <AudioLines />}
-                {playing ? t.pause : t.blend}
+                {playing ? t.pause : t.originalPreview}
               </button>
             )}
             {first && second && (
@@ -203,18 +201,32 @@ export default function QuickPair({
                 onClick={() => {
                   stop();
                   setSharing(true);
-                  trackEvent('card_open', { source: 'pair' });
+                  openCard(source, 'pair', true);
                 }}
               >
                 <Share2 />
-                {t.share}
+                {t.sharePair}
               </button>
             )}
           </div>
+          {!!a.bpm && !!b.bpm && (
+            <div className="blend-note">
+              <small>{t.fade}</small>
+              {blend && <BlendProgress blend={blend} />}
+            </div>
+          )}
         </div>
       )}
       {first && second && sharing && (
-        <Postcard print={second} from={first} paired reply={false} onClose={() => setSharing(false)} />
+        <Postcard
+          print={second}
+          from={first}
+          paired
+          source={source}
+          entry="pair"
+          reply={false}
+          onClose={() => setSharing(false)}
+        />
       )}
       <div className="sr-only" role="status">
         {rows.slice(0, 2).map((r, i) => (
@@ -251,7 +263,7 @@ export default function QuickPair({
               </button>
               <button data-tool-sample="check-track" onClick={() => sample(false)}>
                 <span className="disc-icon" aria-hidden="true" />
-                {t.sample}
+                {t.singleDemo}
               </button>
             </div>
           </section>

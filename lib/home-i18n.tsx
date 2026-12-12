@@ -12,7 +12,7 @@ import {
 } from 'react';
 import type en from '../locales/en.json';
 import type { PageCopy } from './page-dictionaries';
-import { direction, localeHref, ogLocaleFor, toolContent } from './localized-content';
+import { direction, localeHref, ogLocaleFor, socialImage, toolContent } from './localized-content';
 import { localizedGraphText } from './localized-graph';
 
 export const LOCALES = [
@@ -254,7 +254,9 @@ export function HomeLocaleProvider({
     if (title) {
       document.title = title;
       document
-        .querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')
+        .querySelectorAll(
+          'meta[property="og:title"],meta[name="twitter:title"],meta[property="og:image:alt"],meta[name="twitter:image:alt"]',
+        )
         .forEach((tag) => tag.setAttribute('content', title));
     }
     if (description) {
@@ -282,6 +284,10 @@ export function HomeLocaleProvider({
         link.href = new URL(localeHref(code, currentPath), canonical.href).href;
       });
       document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical.href);
+      const image = new URL(socialImage(key, locale), canonical.href).href;
+      document
+        .querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]')
+        .forEach((tag) => tag.setAttribute('content', image));
       const script = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
       if (script?.textContent && h1 && description) {
         script.textContent = localizedGraphText(JSON.parse(script.textContent), {

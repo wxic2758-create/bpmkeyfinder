@@ -15,8 +15,9 @@
     "deploy": "opennextjs-cloudflare build && wrangler deploy",
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview",
-    "qa:browser": "node scripts/qa-browser.cjs && node scripts/qa-browser-locales.cjs && node scripts/qa-browser-routes.cjs && node scripts/qa-browser-pages.cjs && node scripts/qa-studio.cjs",
+    "qa:browser": "node scripts/qa-browser.cjs && node scripts/qa-browser-locales.cjs && node scripts/qa-browser-routes.cjs && node scripts/qa-browser-pages.cjs && node scripts/qa-studio.cjs && node scripts/qa-relay.cjs",
     "qa:accessibility": "node scripts/qa-accessibility.cjs",
+    "render:social": "node scripts/render-social.cjs",
     "qa:discovery": "node scripts/qa-discovery.mjs dist"
   },
   "dependencies": {

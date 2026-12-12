@@ -12,6 +12,13 @@ export function direction(locale: string) {
   return locale === 'ar' || locale === 'he' ? 'rtl' : 'ltr';
 }
 
+// The URL fragment is intentionally local. Only the tool and language
+// determine the public image used by social preview crawlers.
+export function socialImage(key: string, language: string) {
+  const section = ['studio', 'tap-tempo', 'camelot-wheel', 'pricing'].includes(key) ? key : 'home';
+  return '/records/share/' + language + '/' + section + '.jpg';
+}
+
 /** Preserve regional variants (fr_CA, zh_TW), filling only missing regions. */
 export function ogLocaleFor(code: string, override?: string): string {
   if (override) return override;
@@ -22,7 +29,7 @@ export function ogLocaleFor(code: string, override?: string): string {
 export function toolContent(key: string, t: HomeStrings): PageContent | null {
   if (key === 'studio') {
     return {
-      title: t.studioTitle + ' | TuneBPMKey',
+      title: t.studioMeta + ' | TuneBPMKey',
       description: t.studioLead,
       h1: t.studioTitle,
       heroText: t.studioLead,
@@ -32,6 +39,7 @@ export function toolContent(key: string, t: HomeStrings): PageContent | null {
         { id: 'compare', title: t.blend, body: t.fade },
         { id: 'save', title: t.saved, body: t.saveHint },
         { id: 'share', title: t.share, body: t.shareHint },
+        { id: 'tempo', title: t.tempoExampleQ, body: t.tempoExampleA },
       ],
     };
   }
@@ -58,6 +66,7 @@ export function toolContent(key: string, t: HomeStrings): PageContent | null {
         [t.methodQ, t.methodA],
         [t.privacyQ, t.privacyA],
         [t.faqOneQ, t.faqOneA],
+        [t.tempoExampleQ, t.tempoExampleA],
         [t.faqTwoQ, t.faqTwoA],
         [t.faqThreeQ, t.faqThreeA],
         [t.faqFourQ, t.faqFourA],
@@ -71,7 +80,7 @@ export function toolContent(key: string, t: HomeStrings): PageContent | null {
   return {
     h1,
     heroText,
-    title: h1 + ' | TuneBPMKey',
+    title: (tap ? t.tapMeta : t.wheelMeta) + ' | TuneBPMKey',
     description: heroText,
     ctas: [],
     sections: [{ id: key, title: '', body: tap ? t.tapBody : t.wheelBody }],
