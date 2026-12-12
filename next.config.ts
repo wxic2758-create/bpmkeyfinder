@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
+  devIndicators: false,
   distDir: "dist",
   // Route contracts and canonical URLs are normalized to a trailing slash by
   // the engine, so the exported file layout has to match them exactly.

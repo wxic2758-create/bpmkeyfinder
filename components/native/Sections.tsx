@@ -7,7 +7,8 @@ import { useHomeLocale } from '../../lib/home-i18n';
 const INLINE_LINK_SPLIT = /(\[[^\]]+\]\((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+)\))/g;
 const INLINE_LINK_MATCH = /^\[([^\]]+)\]\(((?:\/(?!\/)[^)\s]*|#[A-Za-z0-9_-]+|https:\/\/[^)\s]+))\)$/;
 
-export function inlineLinks(text: string): ReactNode {
+function InlineLinks({ text }: { text: string }): ReactNode {
+  const { href: localized } = useHomeLocale();
   if (!text || !text.includes('](')) return text;
   return text.split(INLINE_LINK_SPLIT).map((part, index) => {
     const match = INLINE_LINK_MATCH.exec(part);
@@ -21,7 +22,7 @@ export function inlineLinks(text: string): ReactNode {
       );
     }
     return (
-      <a key={index} href={href}>
+      <a key={index} href={localized(href)}>
         {label}
       </a>
     );
@@ -32,7 +33,7 @@ export function Header({ c }: { c: PageContent }) {
   return (
     <header className="page-header">
       <h1>{c.h1}</h1>
-      {c.heroText ? <p className="hero-lead">{inlineLinks(c.heroText)}</p> : null}
+      {c.heroText ? <p className="hero-lead"><InlineLinks text={c.heroText} /></p> : null}
     </header>
   );
 }
@@ -41,13 +42,13 @@ export function Section({ s }: { s: PageSection }) {
   return (
     <section id={s.id} className="content-section">
       <h2>{s.title}</h2>
-      {s.body ? <p>{inlineLinks(s.body)}</p> : null}
+      {s.body ? <p><InlineLinks text={s.body} /></p> : null}
       {s.items?.length ? (
         <div className="card-grid">
           {s.items.map((item, idx) => (
             <article key={`${item.title}-${idx}`} className="info-card">
               <h3>{item.title}</h3>
-              <p>{inlineLinks(item.body)}</p>
+              <p><InlineLinks text={item.body} /></p>
             </article>
           ))}
         </div>
@@ -57,7 +58,7 @@ export function Section({ s }: { s: PageSection }) {
           {s.steps.map((step) => (
             <li key={step.title}>
               <strong>{step.title}</strong>
-              <p>{inlineLinks(step.body)}</p>
+              <p><InlineLinks text={step.body} /></p>
             </li>
           ))}
         </ol>
@@ -79,7 +80,7 @@ export function Section({ s }: { s: PageSection }) {
               {s.table.rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>
                   {row.cells.map((cell, cellIndex) => (
-                    <td key={cellIndex}>{inlineLinks(cell)}</td>
+                    <td key={cellIndex}><InlineLinks text={cell} /></td>
                   ))}
                 </tr>
               ))}
@@ -100,7 +101,7 @@ export function FAQ({ c }: { c: PageContent }) {
       {c.faq.map((entry) => (
         <details key={entry.question}>
           <summary>{entry.question}</summary>
-          <p>{inlineLinks(entry.answer)}</p>
+          <p><InlineLinks text={entry.answer} /></p>
         </details>
       ))}
     </section>

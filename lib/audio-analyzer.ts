@@ -84,10 +84,14 @@ export function synthesizeSampleWav(options?: { durationSec?: number; sampleRate
     const rootC4 = Math.sin(twoPi * 261.626 * t) * 0.24;
     const thirdE4 = Math.sin(twoPi * 329.628 * t) * 0.17;
     const fifthG4 = Math.sin(twoPi * 391.995 * t) * 0.19;
-    const bass = Math.sin(twoPi * bassHz[beatIndex % bassHz.length] * t) * 0.20;
-    const lead = Math.sin(twoPi * melodyHz[beatIndex % melodyHz.length] * t) * 0.11 * Math.exp(-beatPos * 5.5);
+    const bass = Math.sin(twoPi * bassHz[beatIndex % bassHz.length] * t) * 0.2;
+    const lead =
+      Math.sin(twoPi * melodyHz[beatIndex % melodyHz.length] * t) * 0.11 * Math.exp(-beatPos * 5.5);
 
-    const sample = Math.max(-0.98, Math.min(0.98, kick + click + (rootC4 + thirdE4 + fifthG4 + bass) * chordEnv + lead));
+    const sample = Math.max(
+      -0.98,
+      Math.min(0.98, kick + click + (rootC4 + thirdE4 + fifthG4 + bass) * chordEnv + lead),
+    );
     view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
   }
 
@@ -230,40 +234,84 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
     throw new Error("Audio passage is silent.");
   }
 
-  // 1. Onset strength envelope at ~200 frames/sec using a 25 ms overlapping RMS
-  // window so low-frequency bass cycles do not create carrier-wave RMS ripple.
+  // Smooth full-band power before finding attacks. Sampling just a few
+  // points per frame can alias a sustained chord into a convincing pulse.
   const hop = Math.max(1, Math.round(sr / 200));
-  const rmsWin = Math.max(hop, Math.round(sr * 0.025));
   const frameRate = sr / hop;
-  const onset: number[] = [];
-  let prevEnergy = 0;
-  const innerStep = Math.max(1, Math.floor(rmsWin / 64));
-
-  for (let i = 0; i + rmsWin <= n; i += hop) {
-    let energy = 0;
-    let count = 0;
-    for (let j = 0; j < rmsWin; j += innerStep) {
-      const sample = mono[i + j];
-      energy += sample * sample;
-      count += 1;
+  const power = new Float64Array(Math.floor(n / hop));
+  // First differences emphasize sharp transients that bass can mask.
+  const treble = new Float64Array(power.length);
+  // Give a soft kick its own evidence when a sustained chord masks the
+  // broadband amplitude change. Three low-pass stages roll off the melody.
+  const bass = new Float64Array(power.length);
+  const coefficient = 1 - Math.exp((-2 * Math.PI * 130) / sr);
+  let lo1 = 0,
+    lo2 = 0,
+    lo3 = 0;
+  for (let i = 0; i < power.length; i++) {
+    let sum = 0,
+      high = 0,
+      low = 0;
+    for (let j = i * hop; j < (i + 1) * hop; j++) {
+      sum += mono[j] ** 2;
+      lo1 += coefficient * (mono[j] - lo1);
+      lo2 += coefficient * (lo1 - lo2);
+      lo3 += coefficient * (lo2 - lo3);
+      low += lo3 * lo3;
+      if (j > 0) high += (mono[j] - mono[j - 1]) ** 2;
     }
-    const rms = Math.sqrt(energy / Math.max(1, count));
-    onset.push(Math.max(0, rms - prevEnergy));
-    prevEnergy = rms;
+    bass[i] = low / hop;
+    power[i] = sum / hop;
+    treble[i] = high / hop;
   }
+  // A 100 ms Hann envelope resolves repeated beats while suppressing
+  // interference between sustained notes. Compare levels 25 ms apart.
+  const radius = Math.round(0.05 * frameRate);
+  const weights = Float64Array.from(
+    { length: 2 * radius + 1 },
+    (_, j) => (1 - Math.cos((Math.PI * j) / radius)) / (2 * radius),
+  );
+  const rise = Math.round(0.025 * frameRate);
+  function attacks(band: Float64Array) {
+    const envelope = new Float64Array(power.length);
+    const onset = new Float64Array(power.length);
+    let highEnergy = 0,
+      lowEnergy = Infinity;
+    for (let i = radius; i < power.length - radius; i++) {
+      let energy = 0;
+      for (let j = 0; j < weights.length; j++) energy += band[i - radius + j] * weights[j];
+      const level = Math.sqrt(energy);
+      envelope[i] = level;
+      highEnergy = Math.max(highEnergy, level);
+      lowEnergy = Math.min(lowEnergy, level);
+      if (i >= radius + rise) onset[i] = Math.max(0, level - envelope[i - rise]);
+    }
 
-  // 2. Autocorrelation with harmonic reinforcement + log-normal tempo prior centered at 120 BPM.
+    const mean = onset.reduce((sum, value) => sum + value, 0) / onset.length;
+    const variance = onset.reduce((sum, value) => sum + (value - mean) ** 2, 0) / onset.length;
+    if (highEnergy - lowEnergy <= highEnergy * 0.02 || !variance) return new Float64Array(power.length);
+    return onset.map((v) => (v - mean) / Math.sqrt(variance));
+  }
+  const onset = attacks(power);
+  const high = attacks(treble);
+  const low = attacks(bass);
+
+  // 2. Autocorrelation of full-band and high-frequency attacks. Short
+  // overlaps offer little evidence, especially around the 4 s input limit.
+  // In short clips random correlations fluctuate more. Keep the 16 s
+  // floor, scaling it up to 0.30 at the minimum 4 s duration.
+  const durationScale = Math.sqrt((16 * sr) / n);
+  const minSupport = 0.15 * durationScale;
   const minLag = Math.max(1, Math.round((frameRate * 60) / 195));
   const maxLag = Math.min(onset.length - 1, Math.round((frameRate * 60) / 55));
-  const acf = new Float64Array(Math.max(maxLag + 2, 4));
-  const maxCalcLag = Math.min(onset.length - 1, maxLag * 2);
+  const maxCalcLag = Math.min(Math.floor(onset.length * 0.75), maxLag * 4);
   const acfFull = new Float64Array(maxCalcLag + 2);
 
   for (let lag = minLag; lag <= maxCalcLag; lag += 1) {
     let sum = 0;
     const count = onset.length - lag;
     for (let i = lag; i < onset.length; i += 1) {
-      sum += onset[i] * onset[i - lag];
+      sum += 0.42 * onset[i] * onset[i - lag] + 0.23 * high[i] * high[i - lag] + 0.35 * low[i] * low[i - lag];
     }
     acfFull[lag] = count > 0 ? sum / count : 0;
   }
@@ -272,8 +320,9 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
   let bestLag = 0;
   for (let lag = minLag; lag <= maxLag; lag += 1) {
     const candidateBpm = (60 * frameRate) / lag;
-    if (candidateBpm < 60 || candidateBpm > 190) continue;
+    if (Math.round(candidateBpm) < 60 || Math.round(candidateBpm) > 190) continue;
     const base = acfFull[lag];
+    if (base < minSupport) continue;
     // Only score local maxima of the raw autocorrelation so the tempo prior
     // resolves octave ambiguity without pulling the peak lag off-center.
     const isLocalPeak =
@@ -284,11 +333,20 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
 
     const doubleLag = lag * 2;
     const harmonic = doubleLag <= maxCalcLag ? acfFull[doubleLag] : 0;
-    // Standard log-Gaussian tempo prior centered at 120 BPM prevents half-time aliasing.
-    const octaveDelta = Math.log2(candidateBpm / 120);
+    // A broad preference around 105 BPM helps resolve octave ambiguity.
+    const octaveDelta = Math.log2(candidateBpm / 105);
     const prior = Math.exp(-0.5 * (octaveDelta / 0.72) ** 2);
-    const score = (base + 0.35 * harmonic) * prior;
-    acf[lag] = score;
+    // If every intervening beat has essentially the same support, the
+    // longer lag is probably just counting every other attack.
+    const fourth = acfFull[lag * 4] ?? 0;
+    const threshold = 0.9 * Math.max(base, harmonic, fourth);
+    // The lower edge also admits a third of a fast pulse. Penalize a
+    // three-beat lag only when both intervening attacks are as regular.
+    const near = (at: number) => Math.max(acfFull[Math.floor(at)], acfFull[Math.ceil(at)]);
+    const repeated =
+      (candidateBpm * 2 <= 190 && near(lag / 2) >= threshold) ||
+      (candidateBpm * 3 <= 190 && near(lag / 3) >= threshold && near((2 * lag) / 3) >= threshold);
+    const score = (base + 0.5 * harmonic + 0.5 * fourth) * prior * (repeated ? 0.5 : 1);
     if (score > bestScore) {
       bestScore = score;
       bestLag = lag;
@@ -296,7 +354,9 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
   }
 
   let bpm = 0;
-  if (bestLag > 0 && bestScore > 0) {
+  // Require support above the chance overlap of unrelated positive attacks.
+  const support = acfFull[bestLag];
+  if (bestLag > 0) {
     // Parabolic refinement around peak lag for sub-frame BPM accuracy.
     let refinedLag = bestLag;
     if (bestLag > minLag && bestLag < maxLag) {
@@ -309,18 +369,31 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
         refinedLag = bestLag + delta;
       }
     }
-    bpm = Math.round((60 * frameRate) / refinedLag);
+    // Pool phase evidence across several beats to limit rounding drift.
+    let weightedLag = refinedLag * support,
+      weight = support;
+    for (let multiple = 2; multiple <= 4; multiple++) {
+      const center = Math.round(refinedLag * multiple);
+      if (center + multiple > maxCalcLag) break;
+      let best = center;
+      for (let i = center - multiple; i <= center + multiple; i++) if (acfFull[i] > acfFull[best]) best = i;
+      if (acfFull[best] > minSupport) {
+        weightedLag += best * acfFull[best];
+        weight += multiple * acfFull[best];
+      }
+    }
+    bpm = Math.round((60 * frameRate) / (weightedLag / weight));
   }
 
-  const alternateBpm = bpm ? Math.round(bpm * (bpm >= 100 ? 0.5 : 2)) : 0;
+  const alternateBpm = bpm ? bpm * (bpm >= 100 ? 0.5 : 2) : 0;
 
   // Estimate beat phase by folding onset energy modulo the beat period.
   let phase = 0;
   if (bpm > 0 && onset.length > 0) {
-    const periodFrames = Math.max(1, Math.round((60 * frameRate) / bpm));
-    const bins = new Float64Array(periodFrames);
+    const periodFrames = (60 * frameRate) / bpm;
+    const bins = new Float64Array(Math.ceil(periodFrames));
     for (let i = 0; i < onset.length; i += 1) {
-      bins[i % periodFrames] += onset[i];
+      bins[Math.floor(i % periodFrames)] += 0.42 * onset[i] + 0.23 * high[i] + 0.35 * low[i];
     }
     let bestBin = 0;
     let bestBinVal = -1;
@@ -330,20 +403,29 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
         bestBin = b;
       }
     }
-    phase = (bestBin * hop) / sr;
+    // A positive rise from a centered window leads the physical attack.
+    phase = (((bestBin + Math.round(rise / 2)) % periodFrames) * hop) / sr;
   }
 
   // 3. Chroma estimation via Hann-windowed Goertzel filters across MIDI 36..83.
   const chroma = new Float64Array(12);
+  const spectrum = new Float64Array(48);
   const step = Math.max(1, Math.floor(sr / 11025));
   const effSr = sr / step;
-  const winSamples = Math.min(n, Math.max(1024, Math.round(0.25 * sr)));
+  const winSamples = Math.min(n, Math.max(1024, Math.round(0.375 * sr)));
   const decimatedWin = Math.floor(winSamples / step);
   const hann = new Float32Array(decimatedWin);
   for (let j = 0; j < decimatedWin; j += 1) {
     hann[j] = 0.5 * (1 - Math.cos((2 * Math.PI * j) / Math.max(1, decimatedWin - 1)));
   }
 
+  // Average the samples within a step to limit high-frequency foldover.
+  const reduced = new Float32Array(Math.floor(n / step));
+  for (let i = 0; i < reduced.length; i++) {
+    let sum = 0;
+    for (let j = 0; j < step; j++) sum += mono[i * step + j];
+    reduced[i] = sum / step;
+  }
   const maxWindows = 36;
   const windowStarts: number[] = [];
   if (n <= winSamples) {
@@ -351,7 +433,7 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
   } else {
     const stride = Math.max(1, Math.floor((n - winSamples) / Math.max(1, maxWindows - 1)));
     for (let pos = 0; pos + winSamples <= n && windowStarts.length < maxWindows; pos += stride) {
-      windowStarts.push(pos);
+      windowStarts.push(Math.floor(pos / step));
     }
   }
 
@@ -364,20 +446,36 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
       let s1 = 0;
       let s2 = 0;
       for (let j = 0; j < decimatedWin; j += 1) {
-        const v = mono[wStart + j * step] * hann[j] + coeff * s1 - s2;
+        const v = reduced[wStart + j] * hann[j] + coeff * s1 - s2;
         s2 = s1;
         s1 = v;
       }
       const magSq = Math.max(0, s1 * s1 + s2 * s2 - coeff * s1 * s2);
       noteEnergy += Math.sqrt(magSq);
     }
-    chroma[midi % 12] += noteEnergy;
+    spectrum[midi - 36] = noteEnergy;
+  }
+
+  // A lone recurring drum or a single note can correlate strongly with a
+  // key template despite carrying no major/minor information. Count only
+  // separate spectral peaks, combining octaves of the same pitch class.
+  const loudest = Math.max(...spectrum);
+  const pitches = new Set<number>();
+  const bassOnly = !spectrum.subarray(12).some((v) => v > loudest * 0.12);
+  for (let i = 0; i < spectrum.length; i++) {
+    const energy = spectrum[i];
+    if (energy > loudest * 0.06 && energy > (spectrum[i - 1] || 0) && energy >= (spectrum[i + 1] || 0)) {
+      pitches.add(i % 12);
+    }
+    // Reduce bleed from the kick while preserving low-register harmony.
+    chroma[i % 12] += energy * (i < 12 && !bassOnly ? 0.25 : 1);
   }
 
   const chromaMean = chroma.reduce((acc, v) => acc + v, 0) / 12;
   const chromaNorm = Math.sqrt(chroma.reduce((acc, v) => acc + (v - chromaMean) ** 2, 0));
 
-  let bestKeyScore = 0;
+  let bestKeyScore = 0,
+    bestFit = 0;
   let key = "Key unclear";
   if (chromaNorm > 1e-6) {
     for (let tonic = 0; tonic < 12; tonic += 1) {
@@ -389,7 +487,15 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
           dot += (chroma[i] - chromaMean) * (profile[(12 + i - tonic) % 12] - profileMean);
         }
         const corr = dot / (chromaNorm * profileNorm);
-        if (corr > bestKeyScore) {
+        // The tonic and fifth are common to both modes. Favor the third
+        // that actually occurs when two profile correlations are close.
+        const third = chroma[(tonic + (modeIndex ? 3 : 4)) % 12];
+        const competing = chroma[(tonic + (modeIndex ? 4 : 3)) % 12];
+        const modeEvidence = (third - competing) / (third + competing + chromaMean);
+        const triad = Math.cbrt(chroma[tonic] * third * chroma[(tonic + 7) % 12]) / chromaMean;
+        const fit = corr + 0.12 * modeEvidence + 0.09 * triad;
+        if (fit > bestFit) {
+          bestFit = fit;
           bestKeyScore = corr;
           key = `${PITCH_NAMES[tonic]} ${modeIndex === 0 ? "major" : "minor"}`;
         }
@@ -397,6 +503,14 @@ export function measureAudio(audio: DecodedAudio): MeasurementResult {
     }
   }
 
+  const strongest = Math.max(...chroma);
+  if (
+    pitches.size < 3 ||
+    bestKeyScore < 0.48 ||
+    chromaNorm < 0.45 * chromaMean ||
+    strongest > 7.8 * chromaMean
+  )
+    key = "Key unclear";
   return {
     bpm,
     alternateBpm,

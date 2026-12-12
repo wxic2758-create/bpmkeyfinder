@@ -4,9 +4,9 @@ const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Conte
 const base = process.env.TUNEBPMKEY_TEST_URL || 'http://127.0.0.1:3000';
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: chrome, args: ['--no-sandbox'] });
-  const page = await browser.newPage();
+  const page = await browser.newPage({locale:'en-US'});
   const errors = []; page.on('pageerror', error => errors.push(error.message));
-  const routes = ['/', '/pricing/', '/about/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/refund/'];
+  const routes = ['/', '/studio/', '/tap-tempo/', '/camelot-wheel/', '/pricing/', '/about/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/refund/'];
   for (const route of routes) {
     const response = await page.goto(base + route, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200, route);
