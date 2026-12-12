@@ -1,17 +1,39 @@
 {
-  "title": "TuneBPMKey — Free BPM & Key Finder",
-  "description": "Find a track’s BPM and musical key in your browser. Compare a metronome with original audio. Free, with no account or audio upload.",
-  "h1": "Find the tempo. Hear the harmony.",
-  "heroText": "Estimate BPM and musical key from a track on your device, then check the beat against the original audio.",
+  "title": "Free BPM & Key Finder – Song Tempo and Camelot | TuneBPMKey",
+  "description": "Find BPM, musical key and Camelot codes for up to 12 tracks in your browser. Check the beat by ear, export CSV or invite a friend to pick the next song.",
+  "h1": "Free BPM and key finder",
+  "heroText": "Check the beat against your audio, then compare a second track. No uploads or sign-up.",
   "ctas": [],
   "sections": [
     {
-      "id": "check-estimates",
+      "id": "guide",
       "title": "Make the estimate useful",
-      "body": "Listen for several seconds and compare the other BPM option. Listen to notes in both tracks before mixing. One section may not reflect a live tempo or harmony change elsewhere in the track."
+      "body": "",
+      "steps": [
+        {
+          "title": "Check the beat",
+          "body": "Listen for several seconds. If the metronome drifts away from the rhythm, try the other BPM option."
+        },
+        {
+          "title": "Listen to both tracks",
+          "body": "Add a second track to compare the estimates. Play A and B in turn and listen for a change in the bass or melody."
+        },
+        {
+          "title": "Check the analyzed section",
+          "body": "We analyze one section of audio. A live recording may speed up or slow down, and the harmony may change later."
+        }
+      ]
     }
   ],
   "faq": [
+    {
+      "question": "How does the analyzer work?",
+      "answer": "Choose up to 12 tracks, each 4 seconds to 10 minutes long. We estimate BPM from recurring attacks and compare pitches with major and minor profiles in a passage of up to 16 seconds. Check the result with the metronome."
+    },
+    {
+      "question": "Can I share a result without sharing the song?",
+      "answer": "Yes. Your audio stays in this tab. Share a card so a friend can compare a track with your tempo and key. CSV exports include file names."
+    },
     {
       "question": "Can 70 and 140 BPM describe the same track?",
       "answer": "Yes. One is half tempo and the other double tempo. Choose the number that fits the beat grid in your mixing software."
@@ -33,7 +55,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "TuneBPMKey",
-    "url": "https://site.example/",
+    "url": "https://tunebpmkey.com/",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web browser",
     "offers": {

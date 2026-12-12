@@ -1,53 +1,63 @@
-import type { Route, SiteConfig } from "../../lib/site-config";
-import { normalizeRoutePath } from "../../lib/site-config";
-import type { PageContent } from "../../lib/content";
 import dynamic from 'next/dynamic';
+import type { Route, SiteConfig } from '../../lib/site-config';
+import { splitLocalePath } from '../../lib/site-config';
+import type { PageContent } from '../../lib/content';
+import { HomeLocaleProvider, type Locale } from '../../lib/home-i18n';
+import { dictionaries } from '../../lib/home-dictionaries';
+import { loadPageCopy } from '../../lib/page-dictionaries';
+import SiteShell from './SiteShell';
+import Home from './Home';
+import Tools from './Tools';
 
-export type NativeRouteProps = {
-  route: Route;
-  content: PageContent;
-  config: SiteConfig;
-};
-
-import SiteShell from "./SiteShell";
-import Home from "./Home";
-
+export type NativeRouteProps = { route: Route; content: PageContent };
 const LocalizedPage = dynamic(() => import('./LocalizedPage'));
 
-function withSiteShell() {
-  return function SitePage(props: NativeRouteProps) {
-    const currentPath = normalizeRoutePath(props.route.path);
-    const navLinks = props.config.nav?.length
-      ? props.config.nav
-      : [
-          { label: "Analyzer", href: "/" },
-          { label: "Pricing", href: "/pricing/" },
-        ];
-    const footerGroups = props.config.footerGroups?.length
-      ? props.config.footerGroups
-      : [
-          {
-            title: "Site",
-            links: [
-              { label: "Analyzer", href: "/" },
-              { label: "Pricing", href: "/pricing/" },
-              { label: "About", href: "/about/" },
-              { label: "Contact", href: "/contact/" },
-            ],
-          },
-        ];
+// This server component passes only the current language and page to the
+// browser. The full site manifest and remaining dictionaries stay off the wire.
+async function SitePage({ route, content, config }: NativeRouteProps & { config: SiteConfig }) {
+  const { locale, basePath } = splitLocalePath(route.path);
+  const currentPath = basePath === '/' ? '/' : basePath + '/';
+  const initialLocale = (locale?.code ?? config.language) as Locale;
+  const isHome = currentPath === '/' || currentPath === '/studio/';
+  const mode = currentPath === '/tap-tempo/' ? 'tap' : currentPath === '/camelot-wheel/' ? 'wheel' : null;
+  const copy = isHome || mode ? undefined : await loadPageCopy[initialLocale]();
+  const initialPageCopy =
+    copy &&
+    Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith(route.contentKey + '.')));
 
-    return <SiteShell
-      isHome={currentPath === '/'}
+  return (
+    <HomeLocaleProvider
+      initialLocale={initialLocale}
       currentPath={currentPath}
-      brand={props.config.brandName || 'TuneBPMKey'}
-      navLinks={navLinks}
-      footerGroups={footerGroups}
-      footerNote={props.config.footerNote ?? undefined}
-    >{currentPath === '/' ? <Home /> : <LocalizedPage {...props} />}</SiteShell>;
-  };
+      initialStrings={{ ...dictionaries.en, ...dictionaries[initialLocale] }}
+      initialPageCopy={initialPageCopy}
+    >
+      <SiteShell
+        isHome={isHome}
+        currentPath={currentPath}
+        brand={config.brandName}
+        navLinks={config.nav}
+        footerGroups={config.footerGroups ?? []}
+        footerNote={config.footerNote ?? undefined}
+      >
+        {isHome ? <Home /> : mode ? <Tools mode={mode} /> : <LocalizedPage route={route} content={content} />}
+      </SiteShell>
+    </HomeLocaleProvider>
+  );
 }
 
 export const nativeRoutes = Object.fromEntries(
-  ["/privacy/", "/refund/", "/terms/", "/cookies/", "/pricing/", "/contact/", "/about/", "/"].map((path) => [path, withSiteShell()]),
+  [
+    '/',
+    '/studio/',
+    '/tap-tempo/',
+    '/camelot-wheel/',
+    '/privacy/',
+    '/refund/',
+    '/terms/',
+    '/cookies/',
+    '/pricing/',
+    '/contact/',
+    '/about/',
+  ].map((path) => [path, SitePage]),
 );

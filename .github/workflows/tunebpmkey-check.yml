@@ -24,3 +24,6 @@ jobs:
         env:
           NEXT_PUBLIC_BUILD_ENV: preview
           NEXT_PUBLIC_SITE_URL: https://shipsite-site-prj-0de333d6-743-bpmkeyfinder-preview.wxic2758.workers.dev
+      - run: npm run qa:discovery
+        env:
+          NEXT_PUBLIC_BUILD_ENV: preview

@@ -1,8 +1,8 @@
 {
-  "/images/home-hero.png": {
-    "src": "/images/derived/share/home-hero.aaac86a7.1200x630.jpg",
+  "/records/social.jpg": {
+    "src": "/images/derived/share/records/social.36f5ba48.1200x630.jpg",
     "width": 1200,
     "height": 630,
-    "sha": "aaac86a760a3646b7314b21e5fdbcffd6c5f37b455a6946708fad40be0ed79df"
+    "sha": "36f5ba486a7f909155bbe6bcf6b447bdcd8941036c655c5005aca29e523a9a8e"
   }
 }

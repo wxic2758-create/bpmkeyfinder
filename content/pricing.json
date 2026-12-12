@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Available now",
-      "body": "Analyze one MP3 or WAV at a time in your browser, compare beat clicks, and copy the estimate. No account or payment is required.",
+      "body": "Analyze up to 12 tracks in your browser, check the beat with a metronome and export a CSV for free.",
       "items": [
         {
           "title": "Free · available now",
@@ -29,7 +29,7 @@
     {
       "id": "comparison",
       "title": "What is included",
-      "body": "The current tool handles one file at a time. There is no batch processing, account, saved workset, CSV export or paid checkout."
+      "body": "Compare two tracks, save tempo and key on your device or share a card without sending audio. No account or payment is required."
     }
   ],
   "faq": [
@@ -39,7 +39,7 @@
     },
     {
       "question": "Will the free analyzer stay usable?",
-      "answer": "The single-track BPM and key analyzer is free to use now. Any future paid features will be described separately before they launch."
+      "answer": "The BPM and key analyzer is free to use now. Any future paid features will be described separately before they launch."
     }
   ],
   "schema": null

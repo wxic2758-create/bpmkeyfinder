@@ -8,7 +8,7 @@ const routes = ['pricing','about','contact','privacy','cookies','terms','refund'
 const codes = ['en','ar','ca','cs','da','de','el','es-ES','es-MX','fi','fr-FR','fr-CA','he','hi','hr','hu','id','it','ja','ko','ms','nl','no','pl','pt-BR','pt-PT','ro','ru','sk','sv','th','tr','uk','vi','zh-CN','zh-TW'];
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: chrome, args: ['--no-sandbox'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
+  const page = await browser.newPage({ locale:'en-US', viewport: { width: 320, height: 720 } });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   for (const route of routes) {
     await page.goto(`${base}/${route}/`, { waitUntil: 'networkidle' });

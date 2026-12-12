@@ -1,4 +1,6 @@
 import rawSiteConfig from "./site-config.json";
+import { dictionaries } from "./home-dictionaries";
+import { toolContent } from "./localized-content";
 
 export type Route = {
   path: string;
@@ -210,7 +212,30 @@ export type SiteConfig = {
   } | null;
 };
 
-export const siteConfig = rawSiteConfig as unknown as SiteConfig;
+const base = rawSiteConfig as unknown as SiteConfig;
+
+// Materialize the locale routes from the actual dictionaries used at render
+// time. These remain on the server rather than serializing 360 routes per page.
+export const siteConfig: SiteConfig = {
+  ...base,
+  locales: Object.entries(dictionaries)
+    .filter(([code]) => code !== base.language)
+    .map(([code, strings]) => {
+      const t = { ...dictionaries.en, ...strings };
+      return {
+        code,
+        label: new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code,
+        routes: base.routes.map((route) => {
+          const tool = toolContent(route.contentKey, t);
+          return {
+            path: route.path, contentKey: route.contentKey, index: route.index,
+            title: tool?.title ?? route.title, description: tool?.description ?? route.description,
+            navLabel: tool?.h1 ?? route.navLabel, lastModified: route.lastModified,
+          };
+        }),
+      };
+    }),
+};
 
 // Route paths are compared after normalization. The catch-all segment array
 // never carries a trailing slash, while route contracts frequently do
@@ -316,6 +341,7 @@ export function resolveRoute(path: string): ResolvedRoute | null {
   return {
     locale,
     route: {
+      ...findRoute(basePath),
       path: publicPath,
       contentKey: localeRoute.contentKey,
       title: localeRoute.title,
@@ -355,16 +381,7 @@ export function hreflangAlternates(path: string): HreflangAlternate[] {
   ];
 }
 
-// A locale chosen for one market names its own og:locale (pt_BR for Brazil) in
-// lib/site-config.json; this map is the fallback, unchanged for primary pages.
-const OG_LOCALE_BY_LANGUAGE: Record<string, string> = { en: "en_US", zh: "zh_CN", es: "es_ES", ja: "ja_JP", de: "de_DE", pt: "pt_PT" };
-
-/** og:locale for a language code; an explicit contract override wins. */
-export function ogLocaleFor(code: string, override?: string): string {
-  if (override) return override;
-  const language = code.trim().toLowerCase().split(/[-_]/)[0] || "en";
-  return OG_LOCALE_BY_LANGUAGE[language] ?? `${language}_${language.toUpperCase()}`;
-}
+export { ogLocaleFor } from "./localized-content";
 
 const LANGUAGE_LABELS: Record<string, string> = { en: "English", zh: "中文", es: "Español", ja: "日本語", de: "Deutsch", pt: "Português" };
 

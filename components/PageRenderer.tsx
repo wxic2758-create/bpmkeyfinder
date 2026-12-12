@@ -1,10 +1,11 @@
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
-import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
+import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localePublicPath, splitLocalePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
-import { shareCard } from "../lib/share-card";
+import { direction } from "../lib/localized-content";
+import { breadcrumbListItem, faqEntities, localizedGraphText } from "../lib/localized-graph";
 // Static import by construction: the registry template always ships (empty by
 // default), so a static export can resolve it at build time. The native
 // authoring agent registers its route components there; this platform file
@@ -39,15 +40,6 @@ function isRedundantWebPageSchema(schema: unknown): boolean {
   return Object.keys(record).every((key) => ["@context", "@type", "name", "url", "description", "headline", "title"].includes(key));
 }
 
-function breadcrumbListItem(name: string, url: string, position: number) {
-  return {
-    "@type": "ListItem",
-    position,
-    name,
-    item: { "@type": "WebPage", "@id": url, name, url },
-  };
-}
-
 // Structured data says what the page really is (claude-seo audit of Beat
 // Maker, 2026-11-18). Google retired HowTo rich results, so a guide's steps
 // stay visible on the page and its schema says Article; the HowTo-only
@@ -66,7 +58,7 @@ function jsonLdDeclares(value: unknown, type: string): boolean {
 
 /** An About, Contact or legal page is not an Article: name its real page type. */
 function routePageType(route: Route): "AboutPage" | "ContactPage" | "WebPage" | null {
-  const path = normalizeRoutePath(route.path);
+  const { basePath: path } = splitLocalePath(route.path);
   if (path === "/about") return "AboutPage";
   if (path === "/contact") return "ContactPage";
   if (route.routeArchetype === "legal") return "WebPage";
@@ -114,10 +106,7 @@ function latestCheckedAt(content: PageContent): string | null {
 // retain their IDs so other graph nodes keep resolving to the same entity.
 function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
   let hasFaq = false;
-  const mainEntity = (entries ?? []).map((entry) => ({
-    "@type": "Question", name: entry.question,
-    acceptedAnswer: { "@type": "Answer", text: entry.answer },
-  }));
+  const mainEntity = faqEntities(entries);
   const visit = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(visit);
     if (!value || typeof value !== "object") return value;
@@ -222,28 +211,10 @@ function completeJsonLd(
   return node;
 }
 
-// The document wrapper is the only thing every generated site shares: head
-// metadata, the inlined stylesheet, the skip link and the runtime client.
-// Luban writes the visible page. There is no composition fallback.
-/**
- * The config a page component receives. A page holding a client component puts
- * every prop it passes into the visitor's HTML, so the whole config shipped on
- * every page: a tool's work order in the studio's language failed "no cjk
- * characters" on Pomodoro's English site, its acceptance answers went with it,
- * and the home weighed 630KB (2026-11-05). Pages render tools from their
- * inputs and output; the work order and samples stay in lib/site-config.json.
- */
-function pageConfig(config: SiteConfig): SiteConfig {
-  return {
-    ...config,
-    toolSpecs: config.toolSpecs?.map((spec) => ({ ...spec, jtbd: spec.title, acceptance: [] })),
-    ...(config.runtimeRequirements ? { runtimeRequirements: { ...config.runtimeRequirements, toolPromises: [] } as SiteConfig["runtimeRequirements"] } : {}),
-  };
-}
-
 export function PageRenderer({ route, content, config, locale }: { route: Route; content: PageContent; config: SiteConfig; locale?: SiteLocale }) {
-  const canonicalPath = config.routes.find((r) => r.path === route.path)?.canonical ?? route.path;
-  const canonical = absoluteSiteUrl(canonicalPath);
+  const canonical = absoluteSiteUrl(route.canonical);
+  const { basePath } = splitLocalePath(route.path);
+  const isHome = basePath === "/";
   // hreflang cluster for this page: empty on single-language sites and on
   // pages no locale translated, so those emit no alternate markup at all.
   const alternates = hreflangAlternates(route.path);
@@ -256,9 +227,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
       return entry ? ogLocaleFor(entry.code, entry.ogLocale) : ogLocaleFor(alt.hrefLang);
     })
     .filter((value) => value !== ogLocale))];
-  // Locale pages get the primary nav projected into their language; nothing
-  // else about the composition contract changes per locale.
-  const renderConfig = locale ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) } : config;
   const preview = isPreviewDeployment();
   const deployedVersionId = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID ?? "unversioned";
   const rawGa4 = config.analyticsTags?.ga4?.trim() ?? "";
@@ -269,7 +237,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // link is stamped here (owner 2026-11-20): the site's own code adds each
   // with the owner's connected accounts (.shipsite/plan/owner-accounts.md),
   // and QA measures the outcome.
-  const NativeInterior = nativeRoutes[normalizeRoutePath(route.path)] ?? nativeRoutes[route.path];
+  const NativeInterior = nativeRoutes[isHome ? "/" : basePath + "/"];
   if (route.coverageMode !== "redirect" && !NativeInterior) {
     throw new Error(`native_route_missing:${route.path}`);
   }
@@ -279,19 +247,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // Links stay inline where the copy and the page's own design put them, and
   // zero outbound links is a warning, not a failure (#2769).
   const v = config.visual;
-  // Share image: the page's own hero when it has one, else the site-level
-  // share image the build picked, as the 1200x630 card the site's prebuild
-  // cut from it (scripts/optimize-images.mjs, lib/share-card.ts).
-  // og:image must be an absolute URL to work anywhere, and a raster:
-  // Facebook, X, LinkedIn and chat apps show no card for an SVG, which left
-  // 9 of Beat Maker's 10 pages and every page of mashup-maker.com sharing a
-  // blank card with the logo as their image (2026-11-18, 2026-11-25). A site
-  // whose only picture is its logo shares the raster card its prebuild made
-  // of the logo. The SVG logo itself is the very last resort, when no card
-  // was made at all: QA advises on an SVG, and fails a page with no og:image.
-  const ogCard = shareCard(content.hero?.src) ?? shareCard(config.ogImage) ?? shareCard(config.brandLogo);
-  const ogImage = ogCard?.src ?? config.brandLogo ?? null;
-  const fontLinks = config.fontLinks ?? [];
+  // The designed 1200×630 card is already optimized in public/records.
+  const ogImage = config.ogImage;
   // The site's recipe as a cached file (scripts/emit-static-assets.mjs,
   // lib/static-assets.ts). Inlined, it rode every page three times: once in
   // <head> and twice more in the React data, the page's and the 404
@@ -304,18 +261,15 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const faqSchema = content.faq?.length && !synchronizedSchema.hasFaq ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: content.faq.map((entry) => ({
-      "@type": "Question",
-      name: entry.question,
-      acceptedAnswer: { "@type": "Answer", text: entry.answer },
-    })),
+    "@id": canonical + "#faq",
+    url: canonical, inLanguage: pageLanguage,
+    mainEntity: faqEntities(content.faq),
   } : null;
   // Answer engines resolve who publishes a page and how it sits in the site
   // from explicit schema, not from layout. Site identity (Organization +
   // WebSite) renders exactly once, on the home route; every inner page carries
   // a two-level breadcrumb back to it. All fields come from config/content —
   // the template invents nothing site-specific.
-  const isHome = normalizeRoutePath(route.path) === "/";
   const homeUrl = absoluteSiteUrl("/");
   const organizationSchema = isHome ? {
     "@context": "https://schema.org",
@@ -329,8 +283,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${homeUrl}#website`,
-    name: config.title || config.brandName,
-    description: config.description,
+    name: config.brandName,
+    description: pageDescription,
+    inLanguage: pageLanguage,
     url: homeUrl,
     publisher: { "@id": `${homeUrl}#organization` },
   } : null;
@@ -339,7 +294,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // a person called "Beat Maker" (claude-seo audit, 2026-11-18). The brand
   // is the Organization above; a real named author comes from the copy's own
   // schema, and without one the content audit says so (an advisory warning).
-  const homeRoute = config.routes.find((r) => normalizeRoutePath(r.path) === "/");
+  const homeRoute = (locale?.routes ?? config.routes).find((r) => r.path === "/");
+  const localizedHome = locale ? absoluteSiteUrl(localePublicPath(locale.code, "/")) : homeUrl;
   const lastChecked = latestCheckedAt(content);
   const jsonLdCtx = {
     title: pageTitle,
@@ -357,8 +313,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      breadcrumbListItem(homeRoute?.navLabel || config.brandName, homeUrl, 1),
-      breadcrumbListItem(route.navLabel || content.h1 || pageTitle, canonical, 2),
+      breadcrumbListItem(homeRoute?.navLabel || config.brandName, localizedHome, 1),
+      breadcrumbListItem(content.h1 || pageTitle, canonical, 2),
     ],
   } : null;
   // One graph per page (lib/json-ld-graph.ts): the page's own schema first,
@@ -377,7 +333,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
   return (
-    <html lang={pageLanguage}>
+    <html lang={pageLanguage} dir={direction(pageLanguage)}>
       <head>
         {/* charset, viewport, title and description come from Next metadata
             (generateMetadata, same fallback chain as pageTitle/pageDescription);
@@ -388,18 +344,10 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
           : null}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
-        <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content={v?.colors?.background ?? "#0f141a"} />
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
-        {/* W6-2: preload the font stylesheets so discovery does not wait for
-            HTML parse order — the single cheapest FOUT/CLS cut available
-            without self-hosting. display=swap already rides in each URL. */}
-        {fontLinks.map((href) => <link key={`preload-${href}`} rel="preload" as="style" href={href} />)}
-        {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} />)}
         <meta property="og:site_name" content={config.brandName} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
@@ -408,20 +356,28 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <meta property="og:locale" content={ogLocale} />
         {ogLocaleAlternates.map((value) => <meta key={value} property="og:locale:alternate" content={value} />)}
         {ogImage ? <meta property="og:image" content={absoluteSiteUrl(ogImage)} /> : null}
-        {ogCard?.width ? <meta property="og:image:width" content={String(ogCard.width)} /> : null}
-        {ogCard?.height ? <meta property="og:image:height" content={String(ogCard.height)} /> : null}
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={config.brandName} />
         <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         {ogImage ? <meta name="twitter:image" content={absoluteSiteUrl(ogImage)} /> : null}
-        {pageGraph ? <script type="application/ld+json">{JSON.stringify(pageGraph)}</script> : null}
+        <meta name="twitter:image:alt" content={config.brandName} />
+        {pageGraph ? <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: localizedGraphText(pageGraph, {
+            language: pageLanguage, canonical, localizedHome,
+            homeTitle: homeRoute?.navLabel || config.brandName,
+            h1: content.h1 || pageTitle, description: pageDescription, faq: content.faq,
+          }),
+        }} /> : null}
         {ga4Id ? (
           <>
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
             <script
               id="shipsite-ga4-init"
               dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)});`,
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)},{page_location:location.href.split('#')[0]});`,
               }}
             />
           </>
@@ -430,7 +386,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
           <script
             id="shipsite-clarity"
             dangerouslySetInnerHTML={{
-              __html: `(function(c,l,a,r,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=${JSON.stringify(`https://www.clarity.ms/tag/${clarityId}`)};y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script");`,
+              __html: `(function(c,l,a,r,t,y){if(/^#(mix|saved)=/.test(c.location.hash))return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=${JSON.stringify(`https://www.clarity.ms/tag/${clarityId}`)};y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script");`,
             }}
           />
         ) : null}
@@ -444,7 +400,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {/* Nothing is stamped around the page: the skip link, the preview
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
-        {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
+        {NativeInterior ? <NativeInterior route={route} content={content} config={config} /> : null}
       </body>
     </html>
   );

@@ -4,16 +4,16 @@
 // recipe and the styles its engineer writes. Rules that fetch, execute or
 // cover the page are not allowed in it.
 export const recipeStyles: string = `:root {
-  --background: #F4F6F2;
+  --background: #f6f7fb;
   --surface: #FFFFFF;
-  --text: #173538;
-  --text-muted: #476268;
-  --accent: #006A60;
-  --accent-hover: #00554D;
-  --accent-active: #003F39;
-  --secondary: #E4F2ED;
-  --border: #C9DAD5;
-  --shadow: 0 18px 55px rgba(20, 55, 52, 0.08);
+  --text: #13172b;
+  --text-muted: #515b73;
+  --accent: #3646de;
+  --accent-hover: #2834b9;
+  --accent-active: #20279a;
+  --secondary: #eef0ff;
+  --border: #dce0eb;
+  --shadow: 0 18px 55px rgba(22, 36, 87, 0.08);
   --section: 64px;
 }
 
@@ -29,14 +29,14 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--text);
-  font-family: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-size: 18px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   color: var(--text);
   text-wrap: balance;
   font-weight: 700;
@@ -120,7 +120,7 @@ a:hover {
   border-radius: 8px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 6px 20px rgba(8, 46, 41, 0.28);
+  box-shadow: 0 6px 20px rgba(26, 37, 96, 0.28);
 }
 
 .site-header {
@@ -136,7 +136,7 @@ a:hover {
 }
 
 .site-brand {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-weight: 700;
   font-size: 1.25rem;
   letter-spacing: -0.01em;
@@ -234,9 +234,9 @@ button[aria-pressed="true"] {
 
 button:disabled,
 [aria-disabled="true"] {
-  background: #B7CEC5;
-  color: #42534C;
-  border-color: #9BB8AD;
+  background: #dae0f2;
+  color: #485574;
+  border-color: #bec7e7;
   cursor: not-allowed;
 }
 
@@ -307,7 +307,7 @@ button:disabled,
 }
 
 .tool-readout {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 700;
   line-height: 1.15;
@@ -337,7 +337,7 @@ button:disabled,
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: clamp(1.4rem, 3vw, 2rem);
-  box-shadow: 0 4px 16px rgba(8, 46, 41, 0.06);
+  box-shadow: 0 4px 16px rgba(26, 37, 96, 0.06);
   display: grid;
   gap: 0.85rem;
 }
@@ -365,7 +365,7 @@ button:disabled,
 
 .step-list li strong {
   display: block;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-size: 1.08rem;
   margin-bottom: 0.25rem;
 }
@@ -418,7 +418,7 @@ details {
 }
 
 summary {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-weight: 700;
   font-size: 1.08rem;
   cursor: pointer;
@@ -485,7 +485,7 @@ form[data-shipsite-contact] p:empty {
 }
 
 .footer-heading {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'DM Sans Variable', sans-serif;
   font-weight: 700;
   font-size: 1rem;
   margin: 0 0 0.5rem;

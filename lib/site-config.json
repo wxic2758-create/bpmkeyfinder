@@ -1,19 +1,19 @@
 {
-  "title": "TuneBPMKey — Free BPM & Key Finder",
-  "description": "Find a track’s BPM and musical key in your browser, then compare beat clicks with its original audio.",
+  "title": "Free BPM & Key Finder – Song Tempo and Camelot | TuneBPMKey",
+  "description": "Find BPM, musical key and Camelot codes for up to 12 tracks in your browser. Check the beat by ear, export CSV or invite a friend to pick the next song.",
   "brandName": "TuneBPMKey",
-  "domain": "bpmkeyfinder.shipsite-preview.dev",
+  "domain": "tunebpmkey.com",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "TuneBPMKey — Free BPM & Key Finder",
-      "description": "Find a track’s BPM and musical key in your browser. Compare a metronome with original audio. Free, with no account or audio upload.",
+      "title": "Free BPM & Key Finder – Song Tempo and Camelot | TuneBPMKey",
+      "description": "Find BPM, musical key and Camelot codes for up to 12 tracks in your browser. Check the beat by ear, export CSV or invite a friend to pick the next song.",
       "index": true,
       "canonical": "/",
-      "navLabel": "BPM & Key Finder",
+      "navLabel": "Free BPM and key finder",
       "role": "home",
       "routeArchetype": "home_tool",
       "indexPolicy": "index",
@@ -42,7 +42,52 @@
       "copyContractRef": "copy:d33aba3b7c379e6c4f9d95be9366e6fba79e09a84ce6784e31dd3d4f6b6c2033",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-11"
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/studio/",
+      "contentKey": "studio",
+      "title": "Mix Studio | TuneBPMKey",
+      "description": "Analyze up to 12 tracks, preview transitions and pick your next song.",
+      "index": true,
+      "canonical": "/studio/",
+      "navLabel": "Mix Studio",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/tap-tempo/",
+      "contentKey": "tap-tempo",
+      "title": "Tap Tempo | TuneBPMKey",
+      "description": "Tap along with the beat or press Space to measure BPM.",
+      "index": true,
+      "canonical": "/tap-tempo/",
+      "navLabel": "Tap Tempo",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/camelot-wheel/",
+      "contentKey": "camelot-wheel",
+      "title": "Camelot Wheel | TuneBPMKey",
+      "description": "Select a key to see three options for your next mix.",
+      "index": true,
+      "canonical": "/camelot-wheel/",
+      "navLabel": "Camelot Wheel",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "coverageMode": "direct_screen",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
     },
     {
       "path": "/pricing/",
@@ -71,7 +116,7 @@
       "copyContractRef": "copy:2745d77441c02acf8cb4dc5dc93c840a12acc4a8023e22ebbbb7672b16ba264f",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-11"
+      "lastModified": "2026-12-12"
     },
     {
       "path": "/about/",
@@ -127,7 +172,7 @@
       "copyContractRef": "copy:28eb9b44a4bf20efbb0e1990f0b20637c7ef4bb33fc41787e68223d3eda6d569",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-11"
+      "lastModified": "2026-12-12"
     },
     {
       "path": "/contact/",
@@ -244,17 +289,25 @@
       "href": "/"
     },
     {
-      "label": "Pricing",
-      "href": "/pricing/"
+      "label": "Mix Studio",
+      "href": "/studio/"
+    },
+    {
+      "label": "Tap Tempo",
+      "href": "/tap-tempo/"
+    },
+    {
+      "label": "Camelot Wheel",
+      "href": "/camelot-wheel/"
     }
   ],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#53cba7",
-    "surface": "#fafffc",
-    "text": "#082e29",
-    "accent": "#064d40",
+    "background": "#f6f7fb",
+    "surface": "#ffffff",
+    "text": "#13172b",
+    "accent": "#3646de",
     "font": "system-ui, sans-serif"
   },
   "visual": {
@@ -268,18 +321,18 @@
     "contentMeasure": 80,
     "maxWidth": 1184,
     "colors": {
-      "background": "#53cba7",
-      "surface": "#fafffc",
-      "text": "#082e29",
-      "accent": "#064d40",
-      "secondary": "#ccede2",
+      "background": "#f6f7fb",
+      "surface": "#ffffff",
+      "text": "#13172b",
+      "accent": "#3646de",
+      "secondary": "#eef0ff",
       "gradient": {
         "angle": 195,
-        "from": "#4abc9b",
-        "to": "#3ca588"
+        "from": "#5666ff",
+        "to": "#3544de"
       },
-      "font": "'Public Sans', sans-serif",
-      "headingFont": "'Space Grotesk', sans-serif"
+      "font": "system-ui, sans-serif",
+      "headingFont": "system-ui, sans-serif"
     },
     "variantDefaults": {},
     "aestheticDirection": "",
@@ -694,7 +747,7 @@
       "fallbackQuery": null
     }
   ],
-  "recipeCss": ":root{--background:#53CBA7;--surface:#FAFFFC;--text:#082E29;--accent:#064D40;--secondary:#CCEDE2;--section:64px}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:18px/1.55 'Public Sans',sans-serif}h1,h2,h3{font-family:'Space Grotesk',sans-serif;text-wrap:balance;line-height:1.04}p,li{text-wrap:pretty;max-width:80ch}button{font:inherit;border-radius:8px;min-height:48px;padding:8px 24px;cursor:pointer}button.primary{background:var(--accent);color:white;border:0}button.primary:hover{background:#083B32}button.primary:active{background:#02251E}button:disabled,[aria-disabled=true]{background:#B7CEC5;color:#42534C}:focus-visible{outline:3px solid var(--text);outline-offset:4px}a{color:inherit}table{font-variant-numeric:tabular-nums} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
+  "recipeCss": ":root{--background:#f6f7fb;--surface:#ffffff;--text:#13172b;--accent:#3646de;--secondary:#eef0ff;--section:64px}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font:18px/1.55 system-ui,sans-serif}h1,h2,h3{font-family:system-ui,sans-serif;text-wrap:balance;line-height:1.04}p,li{text-wrap:pretty;max-width:80ch}button{font:inherit;border-radius:8px;min-height:48px;padding:8px 24px;cursor:pointer}button.primary{background:var(--accent);color:white;border:0}button.primary:hover{background:#2834b9}button.primary:active{background:#20279a}button:disabled,[aria-disabled=true]{background:#dae0f2;color:#485574}:focus-visible{outline:3px solid var(--text);outline-offset:4px}a{color:inherit}table{font-variant-numeric:tabular-nums} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
     "executableCapabilityIds": [
@@ -704,12 +757,9 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"
-  ],
-  "ogImage": "/images/home-hero.png",
-  "brandLogo": "/brand/logo.svg",
+  "fontLinks": [],
+  "ogImage": "/records/social.jpg",
+  "brandLogo": "/apple-touch-icon.png",
   "footerGroups": [
     {
       "title": "Analyzer",
