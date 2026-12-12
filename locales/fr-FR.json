@@ -18,7 +18,7 @@
   "languageLabel": "Langue",
   "benefitsLabel": "Pourquoi utiliser TuneBPMKey",
   "eyebrow": "Un point de départ plus clair pour votre prochain mix",
-  "heroTitle": "Trouvez le tempo. Écoutez l'harmonie.",
+  "heroTitle": "Détecteur gratuit de BPM et de tonalité",
   "heroLead": "Estimez le BPM et la tonalité musicale d'une piste sur votre appareil, puis vérifiez le rythme par rapport à l'audio d'origine.",
   "benefitFree": "Utilisation gratuite",
   "benefitLocal": "L'audio reste sur votre appareil",
@@ -87,5 +87,18 @@
   "faqThreeQ": "La musique live peut-elle avoir un BPM constant ?",
   "faqThreeA": "Pas toujours. Un artiste live peut accélérer ou ralentir. Écoutez la section que vous souhaitez mixer.",
   "faqFourQ": "L'accélération de l'audio changera-t-elle sa tonalité ?",
-  "faqFourA": "Oui, si le logiciel change de vitesse sans conserver le pitch. Vérifiez les paramètres de hauteur dans votre logiciel de mixage."
+  "faqFourA": "Oui, si le logiciel change de vitesse sans conserver le pitch. Vérifiez les paramètres de hauteur dans votre logiciel de mixage.",
+  "estimate": "Estimation",
+  "original": "Audio seul",
+  "compare": "Comparer un deuxième morceau",
+  "remove": "Retirer B",
+  "same": "Même tonalité",
+  "relative": "Tonalités relatives majeure et mineure",
+  "different": "Tonalités différentes",
+  "preview": "Aperçu de la carte",
+  "share": "Partager",
+  "export": "Télécharger le PNG",
+  "copyText": "Copier le texte et le lien",
+  "close": "Fermer",
+  "invitation": "Quel morceau passeriez-vous ensuite ?"
 }

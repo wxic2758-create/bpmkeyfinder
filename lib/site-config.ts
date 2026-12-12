@@ -228,15 +228,8 @@ export function findRoute(path: string): Route | undefined {
 }
 
 export function siteOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      // Fall through to the contract domain when the build-time override is invalid.
-    }
-  }
-  return `https://${siteConfig.domain}`;
+  // Canonical, structured data and OG URLs always identify the public site.
+  return "https://tunebpmkey.com";
 }
 
 /** Preview workers.dev builds must never look indexable. Production is the

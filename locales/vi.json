@@ -18,7 +18,7 @@
   "languageLabel": "Ngôn ngữ",
   "benefitsLabel": "Tại sao nên sử dụng TuneBPMKey",
   "eyebrow": "Điểm khởi đầu rõ ràng hơn cho bản phối tiếp theo của bạn",
-  "heroTitle": "Tìm nhịp độ. Nghe hòa âm.",
+  "heroTitle": "Tìm BPM và tông nhạc miễn phí",
   "heroLead": "Ước tính BPM và giọng nhạc của một bản nhạc trên thiết bị, rồi so nhịp với âm thanh gốc.",
   "benefitFree": "Miễn phí sử dụng",
   "benefitLocal": "Âm thanh vẫn còn trên thiết bị của bạn",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Nhạc sống có thể có một BPM không đổi không?",
   "faqThreeA": "Không phải lúc nào cũng vậy. Người biểu diễn trực tiếp có thể tăng tốc hoặc giảm tốc độ. Nghe đoạn bạn muốn mix.",
   "faqFourQ": "Việc tăng tốc âm thanh có thay đổi quan trọng của nó không?",
-  "faqFourA": "Có, nếu phần mềm thay đổi tốc độ mà không giữ nguyên cao độ. Kiểm tra cài đặt cao độ trong phần mềm trộn của bạn."
+  "faqFourA": "Có, nếu phần mềm thay đổi tốc độ mà không giữ nguyên cao độ. Kiểm tra cài đặt cao độ trong phần mềm trộn của bạn.",
+  "estimate": "Ước tính",
+  "original": "Chỉ âm thanh",
+  "compare": "So sánh bản nhạc thứ hai",
+  "remove": "Xóa B",
+  "same": "Cùng giọng",
+  "relative": "Giọng trưởng và thứ song song",
+  "different": "Khác giọng",
+  "preview": "Xem trước thẻ",
+  "share": "Chia sẻ",
+  "export": "Tải PNG",
+  "copyText": "Sao chép văn bản và liên kết",
+  "close": "Đóng",
+  "invitation": "Bạn sẽ phát bài nào tiếp theo?"
 }

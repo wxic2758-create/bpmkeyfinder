@@ -30,9 +30,8 @@ const cases = [
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.locator('.language-control select').selectOption('en');
   await page.evaluate(() => { window.__events = []; window.gtag = (...args) => window.__events.push(args); });
-  await page.locator('[data-tool-run]').click();
-  assert.equal(await page.locator('[data-tool-output]').getAttribute('data-state'), 'error');
-  assert.match(await page.locator('[data-tool-output]').innerText(), /Choose an MP3/);
+  assert.equal(await page.locator('[data-tool-run]').count(), 0, 'Do not offer an empty analysis');
+  assert.ok(await page.locator('[data-tool-sample]').isVisible());
   const results = [];
   if (existsSync(join(fixtures, '120-c-major-pluck.mp3'))) cases.push(['120-c-major-pluck.mp3', 120, 'C major']);
   else { try { execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', join(fixtures, '120-c-major-pluck.wav'), join(fixtures, '120-c-major-pluck.mp3')]); cases.push(['120-c-major-pluck.mp3', 120, 'C major']); } catch { console.log('ffmpeg unavailable: MP3 browser fixture skipped'); } }

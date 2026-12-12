@@ -1,6 +1,6 @@
 {
   "title": "TuneBPMKey — Free BPM & Key Finder",
-  "description": "Find a track’s BPM and musical key in your browser, then compare beat clicks with its original audio.",
+  "description": "Free BPM and key finder for MP3 or WAV in your browser. Compare two tracks, hear half or double time and save a mix card. Up to 25 MB each, 4 seconds to 10 minutes.",
   "brandName": "TuneBPMKey",
   "domain": "bpmkeyfinder.shipsite-preview.dev",
   "language": "en",
@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "TuneBPMKey — Free BPM & Key Finder",
-      "description": "Find a track’s BPM and musical key in your browser. Compare a metronome with original audio. Free, with no account or audio upload.",
+      "description": "Free BPM and key finder for MP3 or WAV in your browser. Compare two tracks, hear half or double time and save a mix card. Up to 25 MB each, 4 seconds to 10 minutes.",
       "index": true,
       "canonical": "/",
       "navLabel": "BPM & Key Finder",
@@ -76,14 +76,14 @@
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "About TuneBPMKey",
-      "description": "How TuneBPMKey estimates tempo and key, where the method can be uncertain, and who runs the site.",
-      "index": false,
+      "title": "How to check BPM and key estimates | TuneBPMKey",
+      "description": "Hear three original WAV tests for BPM and key. Reproduce the measurements, compare C major and A minor and hear where a changing beat breaks a single estimate.",
+      "index": true,
       "canonical": "/about/",
-      "navLabel": "About",
+      "navLabel": "How it works",
       "role": "about",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": null,
       "coverageMode": "inherited_template",
@@ -244,8 +244,8 @@
       "href": "/"
     },
     {
-      "label": "Pricing",
-      "href": "/pricing/"
+      "label": "How it works",
+      "href": "/about/"
     }
   ],
   "navGroups": [],
@@ -704,11 +704,8 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"
-  ],
-  "ogImage": "/images/home-hero.png",
+  "fontLinks": [],
+  "ogImage": "/studio.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {

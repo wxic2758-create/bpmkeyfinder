@@ -18,7 +18,7 @@
   "languageLabel": "Język",
   "benefitsLabel": "Dlaczego warto używać TuneBPMKey",
   "eyebrow": "Wyraźniejszy punkt wyjścia dla następnego miksu",
-  "heroTitle": "Znajdź tempo. Usłysz harmonię.",
+  "heroTitle": "Bezpłatne wykrywanie BPM i tonacji",
   "heroLead": "Oszacuj BPM i tonację muzyczną ścieżki na swoim urządzeniu, a następnie porównaj rytm z oryginalnym dźwiękiem.",
   "benefitFree": "Bezpłatne",
   "benefitLocal": "Dźwięk pozostaje na Twoim urządzeniu",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Czy muzyka na żywo może mieć jeden stały BPM?",
   "faqThreeA": "Nie zawsze. Wykonawca na żywo może przyspieszyć lub zwolnić. Posłuchaj sekcji, którą chcesz zmiksować.",
   "faqFourQ": "Czy przyspieszenie dźwięku zmieni jego tonację?",
-  "faqFourA": "Tak, jeśli oprogramowanie zmieni prędkość bez zachowania wysokości tonu. Sprawdź ustawienia wysokości dźwięku w oprogramowaniu do miksowania."
+  "faqFourA": "Tak, jeśli oprogramowanie zmieni prędkość bez zachowania wysokości tonu. Sprawdź ustawienia wysokości dźwięku w oprogramowaniu do miksowania.",
+  "estimate": "Szacunek",
+  "original": "Tylko dźwięk",
+  "compare": "Porównaj drugi utwór",
+  "remove": "Usuń B",
+  "same": "Ta sama tonacja",
+  "relative": "Tonacje durowa i molowa równoległe",
+  "different": "Różne tonacje",
+  "preview": "Podgląd karty",
+  "share": "Udostępnij",
+  "export": "Pobierz PNG",
+  "copyText": "Kopiuj tekst i link",
+  "close": "Zamknij",
+  "invitation": "Jaki utwór zagrasz jako następny?"
 }

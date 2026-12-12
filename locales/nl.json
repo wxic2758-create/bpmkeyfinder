@@ -18,7 +18,7 @@
   "languageLabel": "Taal",
   "benefitsLabel": "Waarom TuneBPMKey gebruiken",
   "eyebrow": "Een duidelijker startpunt voor uw volgende mix",
-  "heroTitle": "Vind het tempo. Hoor de harmonie.",
+  "heroTitle": "Gratis BPM en toonsoort bepalen",
   "heroLead": "Schat de BPM en de toonsoort van een nummer op uw apparaat en controleer vervolgens de beat ten opzichte van de originele audio.",
   "benefitFree": "Gratis te gebruiken",
   "benefitLocal": "Audio blijft op uw apparaat staan",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Kan livemuziek één constante BPM hebben?",
   "faqThreeA": "Niet altijd. Een live artiest kan versnellen of vertragen. Luister naar het gedeelte dat u wilt mixen.",
   "faqFourQ": "Zal het versnellen van audio de sleutel veranderen?",
-  "faqFourA": "Ja, als de software van snelheid verandert zonder de toonhoogte te behouden. Controleer de toonhoogte-instellingen in uw mixsoftware."
+  "faqFourA": "Ja, als de software van snelheid verandert zonder de toonhoogte te behouden. Controleer de toonhoogte-instellingen in uw mixsoftware.",
+  "estimate": "Schatting",
+  "original": "Alleen audio",
+  "compare": "Tweede track vergelijken",
+  "remove": "B verwijderen",
+  "same": "Dezelfde toonsoort",
+  "relative": "Parallelle majeur en mineur",
+  "different": "Verschillende toonsoorten",
+  "preview": "Kaart bekijken",
+  "share": "Delen",
+  "export": "PNG downloaden",
+  "copyText": "Tekst en link kopiëren",
+  "close": "Sluiten",
+  "invitation": "Welk nummer zou je hierna draaien?"
 }

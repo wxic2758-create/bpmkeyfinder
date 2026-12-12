@@ -18,7 +18,7 @@
   "languageLabel": "Limbă",
   "benefitsLabel": "De ce să folosiți TuneBPMKey",
   "eyebrow": "Un punct de plecare mai clar pentru următorul tău mix",
-  "heroTitle": "Găsiți tempo-ul. Ascultă armonia.",
+  "heroTitle": "Detector gratuit de BPM și tonalitate",
   "heroLead": "Estimați BPM și cheia muzicală dintr-o piesă de pe dispozitiv, apoi verificați ritmul față de sunetul original.",
   "benefitFree": "Gratuit de utilizat",
   "benefitLocal": "Audio rămâne pe dispozitiv",
@@ -87,5 +87,18 @@
   "faqThreeQ": "Muzica live poate avea un BPM constant?",
   "faqThreeA": "Nu întotdeauna. Un interpret live poate accelera sau încetini. Ascultă secțiunea pe care vrei să o mixezi.",
   "faqFourQ": "Accelerarea sunetului îi va schimba cheia?",
-  "faqFourA": "Da, dacă software-ul schimbă viteza fără a păstra pitch-ul. Verificați setările de înălțime din software-ul dvs. de mixare."
+  "faqFourA": "Da, dacă software-ul schimbă viteza fără a păstra pitch-ul. Verificați setările de înălțime din software-ul dvs. de mixare.",
+  "estimate": "Estimare",
+  "original": "Doar audio",
+  "compare": "Compară a doua piesă",
+  "remove": "Elimină B",
+  "same": "Aceeași tonalitate",
+  "relative": "Majoră și minoră relative",
+  "different": "Tonalități diferite",
+  "preview": "Previzualizează cardul",
+  "share": "Distribuie",
+  "export": "Descarcă PNG",
+  "copyText": "Copiază textul și linkul",
+  "close": "Închide",
+  "invitation": "Ce piesă ai pune în continuare?"
 }

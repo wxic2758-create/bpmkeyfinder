@@ -1,8 +1,8 @@
 {
-  "title": "About TuneBPMKey",
-  "description": "How TuneBPMKey estimates tempo and key, where the method can be uncertain, and who runs the site.",
-  "h1": "About TuneBPMKey",
-  "heroText": "TuneBPMKey is for people sorting unlabelled tracks and samples before a mix.",
+  "title": "How to check BPM and key estimates | TuneBPMKey",
+  "description": "Hear three original WAV tests for BPM and key. Reproduce the measurements, compare C major and A minor and hear where a changing beat breaks a single estimate.",
+  "h1": "How to check BPM and key estimates",
+  "heroText": "Try three original recordings with known notes and beat times. Recheck the results in your browser.",
   "ctas": [],
   "sections": [
     {

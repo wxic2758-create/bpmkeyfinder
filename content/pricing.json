@@ -29,7 +29,7 @@
     {
       "id": "comparison",
       "title": "What is included",
-      "body": "The current tool handles one file at a time. There is no batch processing, account, saved workset, CSV export or paid checkout."
+      "body": "Compare two tracks and save a PNG. There is no batch processing, account, saved workset, CSV export or paid checkout."
     }
   ],
   "faq": [
